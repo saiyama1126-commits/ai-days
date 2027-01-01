@@ -11,12 +11,12 @@
   const GOALS = {
     s01: ['ヒナからの連絡を読もう', 'ヒナに返事をしよう'], s01b: ['ヒナからの連絡を読もう'], s02: ['ミオとレンの話を聞こう'],
     s03: ['体験会の案内を，1通送ろう', (s) => (unread(s).length ? '手がかりを読もう（' + (3 - unread(s).length) + '／3）' : '手がかりがそろった．下書きへ進もう')],
-    s04: ['', '案内の作り方をえらぼう'], s04b: ['できた下書きを見てみよう'], s05: ['', (s) => (Object.keys(R.PLACE_LABEL).some((id) => R.canVisit(s, id)) ? '寄り道する？ それとも案内を仕上げる？' : '案内を仕上げよう')],
+    s04: ['', '案内の作り方をえらぼう'], s04b: ['できた下書きを見てみよう'], s05: ['', (s) => (Object.keys(R.PLACE_LABEL).some((id) => R.canVisit(s, id)) ? '寄り道する？ 案内を仕上げる？' : '案内を仕上げよう')],
     v_hallway: ['ヒナと話そう'], v_library: ['ミオと話そう'], v_gym: ['レンのサーブを見よう'],
-    s06: ['', '案内の文を完成させて，16:55までに送ろう'], s07: ['送った案内の反応を見よう', (s) => (s.roomReply ? '中庭へ向かおう' : '届いた質問に返事をしよう')], s07f: ['', '直したいところを押して，訂正を送ろう'], s07c: ['訂正が届いたか見てみよう'],
+    s06: ['', '案内の文を完成させて送ろう'], s07: ['送った案内の反応を見よう', (s) => (s.roomReply ? '中庭へ向かおう' : '届いた質問に返事をしよう')], s07f: ['', '案内を直して，訂正を送ろう'], s07c: ['訂正が届いたか見てみよう'],
     s08: ['窓が光るのを待とう', '写真の撮り方をえらぼう'], s08b: ['撮れた写真を見よう'], s08late: ['ヒナからの連絡を見よう'],
-    s09: ['届いた返事を読もう', '明日の自信をえらぼう'], s09n: ['', '好きなことをしたら，休んで翌朝へ'],
-    s10: ['レンの話を聞こう', 'レンに返事をしよう'], s10a: ['ミオの質問を聞こう', '自分の理由をえらぼう'], s10b: ['資料をもう一度見よう', '理由を見直そう'], s10c: ['森先生の話を聞こう', (s) => (s.morning.new1 ? '答えと資料を見比べよう' : '三つの連絡から，正しい内容をえらぼう')], s11: ['レンの話を聞こう', 'レンに，自分の考えを返そう'],
+    s09: ['届いた返事を読もう', '明日の自信をえらぼう'], s09n: ['', 'ひと息ついたら，休もう'],
+    s10: ['レンの話を聞こう', 'レンに返事をしよう'], s10a: ['ミオの質問を聞こう', '自分の理由をえらぼう'], s10b: ['資料をもう一度見よう', '理由を見直そう'], s10c: ['森先生の話を聞こう', (s) => (s.morning.new1 ? '答えと資料を見比べよう' : '連絡を読んで，三つえらぼう')], s11: ['レンの話を聞こう', 'レンに，自分の考えを返そう'],
   };
   GOALS.s07r = GOALS.s07; GOALS.s07c[1] = GOALS.s07[1];
   function goalBar(s, turn) {
@@ -29,14 +29,14 @@
   /* 放課後の残り時間．to を渡すと，選んだあとの位置も見せる */
   const FROM = R.START, TO = R.SUNSET + 20, pct = (m) => Math.max(0, Math.min(100, ((m - FROM) / (TO - FROM)) * 100));
   const timeline = (s) => h('div.timeline', { role: 'img', 'aria-label': 'いま' + R.clock(s.t) + '．送る締切は16:55，窓が光るのは17:00' },
-    h('div.tl', {}, h('i.fill', { style: 'width:' + pct(s.t) + '%' }), h('i.next', { style: 'left:' + pct(s.t) + '%;width:0' }), h('i.mark.dl', { style: 'left:' + pct(R.DEADLINE) + '%' }), h('i.mark.sun', { style: 'left:' + pct(R.SUNSET) + '%' }), h('i.nowdot', { style: 'left:' + pct(s.t) + '%' })),
-    h('div.tlabels', { 'aria-hidden': 'true' }, h('span.a', {}, 'いま ' + R.clock(s.t)), h('span.b', { style: 'right:' + (100 - pct(R.DEADLINE)) + '%' }, '16:55 送る締切'), h('span.c', { style: 'left:' + pct(R.SUNSET) + '%' }, '17:00 窓が光る')));
-  const peek = (to) => { const f = () => { const e = document.querySelector('.timeline .next'); if (e) e.style.width = pct(to) - pct(A.state.t) + '%'; }, o = () => { const e = document.querySelector('.timeline .next'); if (e) e.style.width = '0'; }; return { onmouseenter: f, onfocus: f, onmouseleave: o, onblur: o }; };
+    h('div.tl', {}, h('i.fill', { style: 'width:' + pct(s.t) + '%' }), h('i.ahead', { style: 'left:' + pct(s.t) + '%;width:0' }), h('i.mark.dl', { style: 'left:' + pct(R.DEADLINE) + '%' }), h('i.mark.sun', { style: 'left:' + pct(R.SUNSET) + '%' }), h('i.nowdot', { style: 'left:' + pct(s.t) + '%' })),
+    h('div.tlabels', { 'aria-hidden': 'true' }, h('span.a', {}, 'いま'), h('span.b', { style: 'right:' + (100 - pct(R.DEADLINE)) + '%' }, '16:55 送る締切'), h('span.c', { style: 'left:' + pct(R.SUNSET) + '%' }, '17:00 窓が光る')));
+  const peek = (to) => { const f = () => { const e = document.querySelector('.timeline .ahead'); if (e) e.style.width = pct(to) - pct(A.state.t) + '%'; }, o = () => { const e = document.querySelector('.timeline .ahead'); if (e) e.style.width = '0'; }; return { onmouseenter: f, onfocus: f, onmouseleave: o, onblur: o }; };
   /* この行動のあと，まっすぐ送って中庭へ行ったらどうなるか */
   function verdict(to) {
     const sent = to + R.COST.send, there = sent + R.COST.travel;
     if (sent > R.DEADLINE) return h('span.verdict.v3', {}, '締切をすぎる');
-    return there > R.SUNSET ? h('span.verdict.v2', {}, '締切に間に合う／窓の光には遅れる') : h('span.verdict.v1', {}, '締切にも，窓の光にも間に合う');
+    return there > R.SUNSET ? h('span.verdict.v2', {}, '締切はOK．写真には遅れる') : h('span.verdict.v1', {}, '写真に間に合う');
   }
   const friend = (who, ex, t) => h('div.friend', {}, P.icon(who), h('p', {}, h('b', {}, S.NAMES[who]), t));
   const arrow = () => h('span.go', { 'aria-hidden': 'true' }, '▶');
@@ -118,8 +118,8 @@
     }
     const src = Object.values(M.docs).map((doc) => (s.opened[doc.id] ? P.docCard(doc) : h('button.doc.closed', { 'data-k': 'op' + doc.id, onclick: () => act('open', { id: doc.id }) }, h('b', {}, doc.id), ' ' + doc.from, h('time', {}, doc.stamp), h('span.dot', {}, 'まだ読んでいない．押して読む'))));
     return { kind: 'sheet', el: h('section.maker', {}, h('h2.sr', { tabindex: '-1' }, isFix ? '訂正を書く' : '案内を仕上げる'), trail, sentence,
-      h('div.cols', {}, h('div.pane', {}, body, h('div.foot.left', {}, back, h('button.btn', { 'data-k': 'back', onclick: () => { keep.step = null; act('go', { scene: isFix ? 's07r' : 's05' }); } }, isFix ? '訂正をやめる' : '廊下に戻る'))),
-        h('div.docs', {}, h('p.small', {}, '見比べる資料'), src, phoneBtn('ai')))) };
+      h('div.cols', {}, h('div.pane', {}, body),
+        h('div.docs', {}, h('p.small', {}, '見比べる資料'), src, phoneBtn('ai'))), h('div.foot.left', {}, back, h('button.btn', { 'data-k': 'back', onclick: () => { keep.step = null; act('go', { scene: isFix ? 's07r' : 's05' }); } }, isFix ? '訂正をやめる' : '廊下に戻る'))) };
   }
   X.screens.compose = () => composer(false);
   X.screens.fix = () => composer(true);
