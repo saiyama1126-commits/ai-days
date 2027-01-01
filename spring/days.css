@@ -63,3 +63,9 @@ input{accent-color:#254c63;width:17px;height:17px}
 header{font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.front h1{margin-bottom:.21em}
+.lead{font:500 clamp(16px,1.35vw,21px)/1.95 var(--serif);margin-bottom:clamp(18px,4vh,42px);text-shadow:0 0 7px white;letter-spacing:.02em}
+#sheet h3{font:600 17px var(--serif);margin:22px 0 8px}
+#sheet .note{margin-bottom:15px}
+@media(max-width:900px){.lead{max-width:22em;text-wrap:pretty}}
+@media(max-aspect-ratio:1/1){.front{padding-top:45dvh}.lead{margin-bottom:14px}.front button,.front a{margin:0}}
