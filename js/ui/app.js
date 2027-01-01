@@ -106,7 +106,7 @@
     lastView = 'title';
     const node = h('div.game.title', {}, P.stage('slope', [], null, null, null), h('div.trio', { 'aria-hidden': 'true' }, ['ren_normal', 'hina_normal', 'mio_smile'].map((n) => h('img.' + n.split('_')[0], { src: P.asset('chara/' + n), alt: '' }))),
       h('main.titlebox', {}, h('h1', {}, 'AI DAYS'), h('p.sub', {}, '4月　春の一枚'), h('nav.titlemenu', { 'aria-label': 'タイトル' },
-        item('new', 'はじめから', startNew), has.state ? item('cont', 'つづきから', () => resume(has)) : null, item('lesson', '授業で使う', lessonLayer), item('set', '設定', settingsLayer)),
+        item('new', 'はじめから', startNew), has.state ? item('cont', 'つづきから', () => resume(has)) : null, item('about', 'このゲームについて', () => A.intro()), item('lesson', '授業で使う', lessonLayer), item('set', '設定', settingsLayer)),
       has.status === 'broken' ? h('p.note', {}, '前の記録を読み込めませんでした．「はじめから」で遊べます．写真は残っています．') : null,
       store.failing ? h('p.note', {}, 'この端末では保存できません．画面を閉じるまでは遊べます．') : null));
     if (!D.replace($app, node)) A.focusMain();
@@ -117,7 +117,12 @@
   async function startNew() {
     const r = store.load('main');
     if (r.state && !r.state.done && !(await D.confirmBox(['途中の記録があります．', '「はじめから」にすると，途中の記録は消えます．見た写真は残ります．'], 'はじめから', '戻る'))) return;
-    begin({ mode: 'main' });
+    withIntro(() => begin({ mode: 'main' }));
+  }
+  /* 説明は，この端末で最初の一回だけ自動で出す */
+  function withIntro(go) {
+    if (settings.intro) return go();
+    A.intro(() => { settings = Object.assign({}, settings, { intro: true }); store.saveSettings(settings); go(); });
   }
   A.toTitle = () => { D.closeAll(); A.state = null; A.render(); };
   A.restart = (which) => {
@@ -129,7 +134,7 @@
   const layer = (label, make) => D.openLayer((l) => h('div.confirm.wide', {}, h('h3', {}, label), make(l), h('div.row', {}, h('button.btn', { 'data-k': 'x', onclick: () => l.close() }, '閉じる'))), { cls: 'center', label });
   function menuLayer() {
     const s = A.state, b = (k, t, fn) => h('button.btn', { 'data-k': k, onclick: fn }, t);
-    layer('メニュー', (l) => h('div.menulist', {}, b('log', 'これまでの会話', logLayer), b('alb', '写真', X.albumLayer), b('rec', '記録を見る・書き出す', A.recordLayer), b('set', '設定', settingsLayer),
+    layer('メニュー', (l) => h('div.menulist', {}, b('about', 'このゲームについて', () => A.intro()), b('log', 'これまでの会話', logLayer), b('alb', '写真', X.albumLayer), b('rec', '記録を見る・書き出す', A.recordLayer), b('set', '設定', settingsLayer),
       s.checkpoints.start ? b('re', '放課後のはじめに戻る', () => back('start', '放課後のはじめに戻ります．')) : null, s.checkpoints.beforeSend ? b('bs', '最初の送信の直前に戻る', () => back('beforeSend', '最初の送信の直前に戻ります．')) : null, b('ti', 'タイトルへ（続きは残ります）', A.toTitle)));
     async function back(w, t) { if (await D.confirmBox([t, 'そのあとの行動は取り消されます．見た写真は残ります．'], '戻る', 'やめる')) A.restart(w); }
   }
@@ -158,7 +163,7 @@
         h('p.small', {}, { fixed: '外部のAIを使わず，用意した応答例で進めます．全員が同じ課題と結末にたどり着けます．', demo: '班で決めた資料と質問を，先生が代表して外部のAIに入れて見せます．', solo: '学校の方針，サービスの年齢条件と利用規約，保護者への対応を先生が確認できた場合だけ選んでください．入れるのは架空の資料だけです．' }[mode]))),
       h('div.field', {}, h('b', {}, '最初の考え'), h('div', {}, X.area('first', thought, (v) => { thought = v; }, '「案内を送る」「資料の選び方を練習する」．どちらを，どこまでAIに任せる？', '最初の考え'), h('p.small', {}, '書かなくても始められます．本名は書かないでください．'))),
       h('div.field', {}, h('b', {}, '保存'), X.check('keep', 'この端末に残す（選ばなければ，タブを閉じると消えます）', store.keepLesson(), (v) => { store.setKeepLesson(v); l.refresh(); })),
-      h('div.menulist', {}, h('button.btn.primary', { 'data-k': 'l1', onclick: () => go('s01') }, '物語のはじめから'), h('button.btn', { 'data-k': 'l2', onclick: () => go('s03') }, '案内づくりから'), h('button.btn', { 'data-k': 'l3', onclick: () => go('lessonExit') }, '退出課題だけ'), got.state ? h('button.btn', { 'data-k': 'l4', onclick: () => { D.closeAll(); resume(got); } }, '授業のつづきから') : null),
+      h('div.menulist', {}, h('button.btn.primary', { 'data-k': 'l1', onclick: () => withIntro(() => go('s01')) }, '物語のはじめから'), h('button.btn', { 'data-k': 'l2', onclick: () => go('s03') }, '案内づくりから'), h('button.btn', { 'data-k': 'l3', onclick: () => go('lessonExit') }, '退出課題だけ'), got.state ? h('button.btn', { 'data-k': 'l4', onclick: () => { D.closeAll(); resume(got); } }, '授業のつづきから') : null),
       h('div.row', {}, h('button.btn', { 'data-k': 'x', onclick: () => l.close() }, '閉じる'))), { cls: 'center', label: '授業で使う' });
   }
   A.recordLayer = () => {
