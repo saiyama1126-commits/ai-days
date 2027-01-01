@@ -55,11 +55,11 @@ const festival=(()=>{
  const missed=()=>f.history.filter(x=>!x.ok).length;
  function show(view,patch={}){
   Object.assign(f,patch,{view});
-  try{localStorage.setItem(id,JSON.stringify(f));kept=true}catch{kept=false}
+  if(!parked)try{localStorage.setItem(id,JSON.stringify(f));kept=true}catch{kept=false}
   draw();
  }
  function launch(){
-  if(!f)f={day:1,left:90,book:[],history:[],view:'choose',wins:[]};
+  if(!f)f={day:1,left:90,book:[],history:[],view:'intro',wins:[]};
   home=false;show(f.view);
  }
  function restart(){
@@ -70,25 +70,98 @@ const festival=(()=>{
  function draw(){
   actions=[];
   const content=views[f.view]();
-  game.innerHTML='<header>'+btn('☰　手帳',journal)+'<span>文化祭編　'+(f.view==='final'?'本番':f.day+'日目')+'</span></header>'+content;
+  game.innerHTML='<header>'+ (parked?btn('練習を終了',leavePractice):btn('☰　手帳',journal))+'<span>文化祭編　'+(f.view==='final'?'本番':f.day+'日目')+'</span></header>'+content;
   game.focus({preventScroll:true});window.scrollTo(0,0)
  }
  function journal(){
   popup('<h2>文化祭の手帳</h2><p>30日で6つの準備を進めよう．5日ごとにクラスで確認．一度の失敗までなら，6つの準備と友達との共同制作で最優秀賞を狙えます．</p><p>毎日90分．余った時間は翌日に持ち越せません．AIの返事は作中の例です．</p><p>'+ (kept?'この端末に自動保存中':'保存できません．このタブで続けられます')+'</p>'+rows([['タイトルへ',()=>{sheet.close();back()}],['文化祭をやり直す',()=>{sheet.close();restart()}]]))
  }
+ // A rehearsal uses a separate object. It never writes the player's save.
+ let parked=null;
+ function rehearse(){
+  parked=f;
+  f={day:1,left:90,book:[],history:[],view:'intro',wins:[]};
+  home=false;draw();
+ }
+ function leavePractice(){
+  f=parked;parked=null;back();
+ }
+ function meter(){
+  return '<div class="minutes"><span>放課後の残り時間</span><strong>'+f.left+' 分</strong><progress aria-label="残り時間" max="90" value="'+f.left+'"></progress></div>';
+ }
+ function intro(){
+  return talk('hina','文化祭の準備係になったあなたへ　／　ヒナ','会場の予約，お願いしてもいい？　それと今日，雨上がりの坂で一緒に写真を撮りたいんだ．撮影に60分かかるけど，間に合うかな？',[
+   ['残り90分．会場を30分で決めよう',()=>show('request')],
+   [parked?'練習を終える':'案内を飛ばして自由に遊ぶ',()=>parked?leavePractice():show('choose')]
+  ]);
+ }
+ function request(){
+  return panel('study','<small>最初の放課後　／　会場を決める</small><h2>撮影までに使えるのは30分</h2>'+meter()+
+   '<p>自分で一から調べると90分．レンが去年の案内を持ってきた．</p><p class="bubble">レン「これをAIに見せて，会場の候補を出してもらおうよ」</p>'+
+   btn('去年の案内をAIに見せる　−10分',()=>show('proposal',{left:80}),'primary')+
+   '<p class="note">読んでいる間は時間が止まります．AIの返事はゲーム用の例です．</p>');
+ }
+ function proposal(){
+  return panel('study','<small>会場を決める　／　AIからの返事</small><h2>「体育館」で予約する？</h2>'+meter()+
+   '<blockquote>AI「昨年の会場は体育館です．今年も体育館でどうでしょう」</blockquote><p>ヒナとの撮影に60分．あと20分なら，先生からの連絡も読める．</p>'+
+   rows([['今年の連絡と見比べる　−20分',()=>show('compare',{left:60})],['体育館で予約を出す　−0分',()=>show('bounce')]]));
+ }
+ function bounce(){
+  return talk('ren','レン　／　予約が戻ってきた','「今年は使えません」って返ってきた．そうか，AIに見せたのは去年の案内だけだ．まだ20分あるよ！',[
+   ['今年の連絡を開く　−20分',()=>show('compare',{left:60})]
+  ]);
+ }
+ function compare(){
+  return panel('mio','<small>会場を決める　／　残り60分</small><h2>どちらの会場で予約する？</h2><blockquote>去年の案内を見たAI　「体育館」</blockquote><div class="memo">今年の先生の連絡<p>体育館は工事中です．1年生は東棟の空き教室を使ってください．</p></div>'+
+   (f.again?'<p role="status">体育館は工事中で，予約できなかった．先生が指定した教室を探そう．</p>':'')+
+   rows([['体育館',()=>show('compare',{again:true})],['東棟の空き教室',()=>show('booked',{task:{option:1,method:0,fixed:true}})]]));
+ }
+ function booked(){
+  return panel('hina','<small>予約完了　／　東棟の空き教室</small><h2>間に合った！</h2>'+meter()+
+   '<p>AIに10分，先生の連絡の確認に20分．今年使える会場を選べた．</p><p class="bubble">ヒナ「今ならまだ水たまりに空が映ってるよ．行こう！」</p>'+
+   btn('ヒナと写真を撮りに行く　−60分',()=>show('firstPhoto',{left:0,book:[{day:1,person:2,phase:0,date:true,special:false}]}),'primary'));
+ }
+ function firstPhoto(){
+  return panel('arrival','<small>1日目　／　放課後の終わり</small><h2>雨上がりの坂道</h2>'+photo('arrival','二人で歩いた坂道')+
+   '<p class="bubble">ヒナ「今日の一枚，手帳に残しておこう．また一緒に撮ろうね」</p>'+
+   '<p>会場は5日目にクラスで確認します．ヒナとあと2回過ごすと，一緒に展示を作れます．</p>'+
+   btn(parked?'練習を終えてタイトルへ':'2日目へ　クラスの企画を選ぶ',()=>parked?leavePractice():show('choose',{day:2,left:90}),'primary'));
+ }
+ function best(){
+  const n=Math.max(...people.map((_,i)=>bond(i)));
+  return n?people.find((_,i)=>bond(i)===n)+'とあと'+(3-n)+'回':'同じ友達と3回過ごす';
+ }
  function hub(){
-  const day=f.day,idx=phase(),limit=due(),unlocked=f.book.some(x=>x.special);
-  const available=[0,1,2].filter(i=>!f.book.some(x=>!x.date&&x.person===i&&x.phase===idx));
-  return panel('friends','<div class="fest"><small>文化祭まであと'+(31-day)+'日　／　放課後 あと'+f.left+'分</small><h2>'+themes[f.theme]+'</h2>'+
-   '<div class="track">'+jobs.map((v,i)=>'<span class="'+(i<idx?'past':i===idx?'current':'')+'">'+(i<idx?'✓':(i+1)*5+'日')+'</span>').join('')+'</div>'+
-   '<div class="deadline"><small>'+limit+'日目の夕方に確認</small><h3>'+job()[0]+'</h3>'+
-   (f.task?'<p>提出案　「'+job()[f.task.option+3]+'」</p>':'<p>教室で作業するか，自宅でAIに相談しよう．</p>')+
-   (f.left>=(f.task?20:10)?btn(f.task?'図書室で見直す　20分':'準備を始める　10〜90分',()=>show(f.task?'review':'work'),'primary'):'<p>今日はもう時間がない．</p>')+'</div>'+
-   '<h3>友達からの誘い　<span>各60分</span></h3>'+
-   (f.day===dateDay()&&!f.book.some(x=>x.date&&x.phase===idx)?btn('今日限定　／　'+dates[idx][0]+'　›\n'+dates[idx][2]+(f.left<60?'　時間不足':''),()=>show('outing'),'invite sunset'):'')+
-   (available.length?available.map(i=>btn(people[i]+'　／　'+invite(i)[0]+'　›\n'+invite(i)[1],()=>show('chat',{person:i}),'invite')).join(''):'<p>みんなと過ごした．次の誘いは準備の確認後に届きます．</p>')+
-   '<p class="note">'+(unlocked?'共同制作あり':'同じ友達と3回過ごすと共同制作に誘われます．')+'</p>'+
-   rows([['写真とメッセージ　'+f.book.length+'件',()=>show('book')],[day===limit?'今日の確認に進む':'今日は帰る　／　翌日へ',()=>advance(day)],...(day<limit?[['残りの放課後を休んで確認へ　／　'+limit+'日目',()=>show('skip')]]:[])])+'</div>');
+  const day=f.day,idx=phase(),limit=due(),ready=f.book.some(x=>x.special);
+  const limited=day===dateDay()&&!f.book.some(x=>x.date&&x.phase===idx);
+  const available=people.some((_,i)=>!f.book.some(x=>!x.date&&x.person===i&&x.phase===idx));
+  const canMeet=f.left>=60&&(available||limited);
+  const last=day===limit;
+  const action=f.task?'図書室で見直す　20分':'準備を始める　10〜90分';
+  const canWork=f.left>=(f.task?20:10);
+  const verified=f.task&&(f.task.reviewed||f.task.fixed||f.task.method!==0);
+  const next=last?'今日の確認に進む':'今日は帰る　／　翌日へ';
+  const pending=!f.task?'まずは「'+job()[0]+'」を終わらせよう．':
+    f.task.method===0&&!f.task.reviewed&&!f.task.fixed?'AIの案です．元の資料と見比べることができます．':
+    'この案で準備は完了．'+(last?'今日の確認に進もう．':'確認の日まで友達と過ごせます．');
+  return panel('friends','<div class="fest"><small>'+themes[f.theme]+'　／　文化祭まであと'+(31-day)+'日</small>'+
+   '<h2>'+(!f.task?'今日の準備':!verified&&canWork?'この案で大丈夫？':canMeet?'誰と過ごそう？':last?'クラスで確認しよう':'次の放課後へ')+'</h2>'+meter()+
+   '<div class="deadline"><small>準備 '+(idx+1)+' / 6　・　'+limit+'日目に確認</small><h3>'+job()[0]+'</h3>'+
+   (f.task?'<p>今の案　「'+job()[f.task.option+3]+'」</p>':'')+
+   '<p class="note">'+(canWork?pending:f.task?'この案で準備は完了．':'今日は時間が足りません．'+(last?'クラスに助けてもらおう．':'明日，準備しよう．'))+'</p>'+
+   (canWork?(verified?'<details><summary>案を変更したいとき</summary>':'')+btn(action,()=>show(f.task?'review':'work'),f.task?'row':'primary')+(verified?'</details>':''):'')+'</div>'+
+   (canMeet?btn('友達の誘いを見る　60分'+(limited?'　● 今日限定あり':''),()=>show('friendsList'),f.task?'primary':'row'):'')+
+   btn(next,()=>advance(day),!canMeet&&(!canWork||f.task)?'primary':'row')+
+   (!last&&f.task?btn(limit+'日目の確認まで進む',()=>show('skip'),'row'):'')+
+   '<details><summary>最優秀賞までの進み具合</summary><p>準備の成功　'+(f.history.length-missed())+' / 5件必要（全6件）</p><p>共同制作　'+(ready?'達成！':best())+'</p></details>'+
+   btn('写真とメッセージ　'+f.book.length+'件',()=>show('book'),'row')+'</div>');
+ }
+ function friendsList(){
+  const i=phase();
+  return panel('friends','<small>残り'+f.left+'分　／　ひとつの約束に60分</small><h2>誰と過ごす？</h2><p>同じ友達と3回過ごすと，共同制作が始まります．</p>'+
+   (f.day===dateDay()&&!f.book.some(x=>x.date&&x.phase===i)?btn('今日限定　／　'+dates[i][0]+'　›\n'+dates[i][2],()=>show('outing'),'invite sunset'):'')+
+   people.map((name,k)=>f.book.some(x=>!x.date&&x.person===k&&x.phase===i)?'':btn(name+'　／　'+invite(k)[0]+'　・　'+(bond(k)>=3?'共同制作中':bond(k)+' / 3回')+'\n'+invite(k)[1],()=>show('chat',{person:k}),'invite')).join('')+
+   btn('放課後に戻る',()=>show('hub'),'row'));
  }
  function advance(day){
   if(day===due()){
@@ -103,7 +176,7 @@ const festival=(()=>{
  }
  function submit(option){
   const review=f.view==='review',cost=review?20:[10,40,90][f.method];
-  show('hub',{task:{option,method:review?f.task.method:f.method,fixed:review&&(f.task.fixed||option!==f.task.option)},left:f.left-cost});
+  show('hub',{task:{option,method:review?f.task.method:f.method,reviewed:review,fixed:review&&(f.task.fixed||option!==f.task.option)},left:f.left-cost});
  }
  function hang(choice){
   const i=f.person,special=bond(i)===2;
@@ -112,8 +185,8 @@ const festival=(()=>{
  }
  function result(){
   const x=f.history.at(-1);
-  return panel(x.ok?'friends':'study','<small>'+f.day+'日目　／　クラスで確認</small><h2>'+job()[0]+'</h2><p>'+(x.option<0?'準備が間に合わなかった．先生とクラスのみんなに手伝ってもらった．':job()[x.ok?7:6])+'</p>'+
-  '<blockquote>'+job()[1]+'</blockquote><p>'+(x.fixed&&x.ok?'図書室で見直した一行が役に立った．':x.method===0?'10分でできた案に，こんな聞き方も試せる．':'次に確かめるなら')+'</p><p class="bubble">'+job()[5]+'</p>'+
+  return panel(x.ok?'friends':'study','<small>'+f.day+'日目　／　クラスで確認</small><h2>'+job()[0]+'</h2><div class="memo">'+(x.ok?'✓ 準備成功':'クラスでやり直し')+'　／　成功 '+(f.history.length-missed())+'件'+(x.option<0?'':'<p>選んだ案　「'+job()[3+x.option]+'」</p>')+'</div><p>'+(x.option<0?'準備が間に合わなかった．先生とクラスのみんなに手伝ってもらった．':job()[x.ok?7:6])+'</p>'+
+  '<blockquote>'+job()[1]+'</blockquote><p>'+(x.fixed&&x.ok?'元の資料を見て案を直したのが役に立った．':x.method===0?'10分でできた案に，こんな聞き方も試せる．':'次に確かめるなら')+'</p><p class="bubble">'+job()[5]+'</p>'+
   btn(f.day===30?'文化祭の幕を開ける':'次の放課後へ',()=>f.day===30?finishFest():show('hub',{day:f.day+1,task:null,left:90}),'primary'));
  }
  const awards=['最優秀賞','企画賞','仲間と作った展示','手作りの文化祭'];
@@ -151,10 +224,10 @@ const festival=(()=>{
  }
 
  const views={
-  outing,souvenir,
-  choose:()=>panel('friends','<small>放課後　／　文化祭まで30日</small><h2>「今年の最優秀賞，うちのクラスで取ろうよ」</h2><p>毎日，自由に使える時間は90分．6つの準備を進めて，友達と展示を作ろう．</p><h3>どの企画を提案する？</h3>'+themes.map((title,i)=>btn(title+'　›\n'+ideas[i],()=>show('hub',{theme:i}),'invite')).join('')+btn('タイトルへ',back,'row')),
+  intro,request,proposal,bounce,compare,booked,firstPhoto,friendsList,outing,souvenir,
+  choose:()=>panel('friends','<small>文化祭実行委員　／　企画会議</small><h2>「今年の最優秀賞，うちのクラスで取ろうよ」</h2><p>目標は二つ．6つの準備のうち5つを成功させること．もう一つは，同じ友達と3回過ごして一緒に展示を作ること．</p><h3>どの企画を提案する？</h3>'+themes.map((title,i)=>btn(title+'　›\n'+ideas[i],()=>show('hub',{theme:i}),'invite')).join('')+btn('タイトルへ',back,'row')),
   hub,book,result,
-  skip:()=>talk('window','帰りのチャイム',f.task?'残りの誘いは見送って，この案で'+due()+'日目の確認に進む？':'まだ準備できていない．このまま進むと，クラスのみんなに任せることになるよ．',[['放課後に戻る',()=>show('hub')],['このまま確認へ',check]]),
+  skip:()=>talk('window','帰りのチャイム',f.task?'この区間の残りの誘いは見送ります．この案で'+due()+'日目の確認に進む？':'まだ準備できていない．このまま進むと，クラスのみんなに任せることになるよ．',[['放課後に戻る',()=>show('hub')],['このまま確認へ',check]]),
   work:()=>panel('study','<small>残り'+f.left+'分　／　放課後</small><h2>'+job()[0]+'</h2><p>今日はどう進める？　AIは作中の応答例です．</p>'+(f.day===dateDay()&&f.left===90?'<p class="note">今日限定の約束に行くには，60分残しておこう．</p>':'')+''+
    rows(['自宅でAIに案を任せる　10分','AIと資料を読みながら作る　40分','教室で自分で作る　90分'].flatMap((label,i)=>f.left>=[10,40,90][i]?[[label,()=>show('write',{method:i})]]:[]).concat([['放課後に戻る',()=>show('hub')]]))),
   write:()=>f.method===0?panel('study','<small>作中AI　／　10分</small><h2>'+job()[0]+'</h2><p>あなた「'+job()[2]+'」</p><blockquote>AIの提案　／　'+job()[3+(phase()%2)]+'</blockquote><p>あとで図書室で内容を見直せます．</p>'+btn('この案で進める',()=>submit(phase()%2),'primary')+btn('準備の方法を変える',()=>show('work'),'row')):edit(),
@@ -173,5 +246,5 @@ const festival=(()=>{
    (review?'<p>今の案　「'+j[3+f.task.option]+'」</p>':'')+'<blockquote>'+j[1]+'</blockquote>'+
    (!review&&f.method===1?'<p class="bubble">AI「'+j[5]+'」</p>':'')+'<p>どちらで進める？</p>'+rows([...(phase()%3?[1,0]:[0,1]).map(i=>[j[3+i],()=>submit(i)]),['放課後に戻る',()=>show('hub')]]));
  }
- return {launch,label:()=>!f?'文化祭編を始める':f.view==='final'?'文化祭の結末を見る':'文化祭の続き　'+f.day+'日目'};
+ return {launch,rehearse,exists:()=>!!f,label:()=>!f?'最初の放課後を始める':f.view==='final'?'文化祭の結末を見る':'文化祭の続き　'+f.day+'日目'};
 })();

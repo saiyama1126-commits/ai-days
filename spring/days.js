@@ -54,8 +54,10 @@ function paint(name,mode=''){
 }
 function title(){
  paint('title','cover');
- return '<section class="front"><small>学園生活　／　文化祭までの30日</small><h1>AI DAYS</h1><p class="lead">放課後の90分，誰と何をしよう．<br>クラスのみんなと，文化祭の最優秀賞を目指す．</p>'+
+ return '<section class="front"><small>学園生活　／　文化祭までの30日</small><h1>AI DAYS</h1><p class="lead">あなたはクラスの文化祭係．<br>AIと友達の力を借りて，最優秀賞を目指そう．</p>'+
  btn(festival.label(),festival.launch,"festivalStart")+
+ (festival.exists()?btn('遊び方を体験する　約1分',festival.rehearse):'')+
+ '<details class="extras"><summary>ほかの物語・遊び方</summary>'+
  (s?btn(s.page==='end'?'春の記録と翌朝へ':'春の一枚の続き',()=>{home=false;render()}):'')+
  btn('春の一枚を始める',()=>{if(!s||s.page==='end'||confirm('途中の記録を置き換えますか？ 結末の記録は残ります．')){start()}})+
  btn('オープニング　1分',()=>openingMovie(true))+btn('遊び方と物語',()=>popup('<h2>二つの学校生活</h2><p>文化祭編は30日間の自由行動．5日ごとの準備と友達の誘いに時間を使います．同じ友達と3回過ごして共同制作を決め，6件中5件以上の準備を成功させると最優秀賞です．</p><p>春の一枚は，SNS投稿から授業の発表までを体験する3日間．二つの記録は別々に保存されます．</p>'))+(s?.ends.length?btn('春の記録',album):'')+
@@ -395,7 +397,7 @@ function finish(action){
 }
 s=read();
 render();
-if(!s&&!watched()){
+if(!s&&!watched()&&!festival.exists()){
  const begin=()=>{
   if(document.hidden)return;
   document.removeEventListener('visibilitychange',begin);

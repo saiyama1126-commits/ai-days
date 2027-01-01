@@ -139,3 +139,13 @@ header{font-size:15px}
 .invite:hover{background:#f5edda;border-color:#c4a68b}
 @media(max-width:560px){.front{padding-right:6vw}.front button{max-width:100%;letter-spacing:.06em}.front .lead{font-size:14px}.fest small{letter-spacing:.03em}.fest h2{margin-bottom:4px}}
 .invite.sunset{background:#fff2dd;border-color:#ebca9c}.invite.sunset::first-line{color:#924c29}
+.front .extras{margin:6px 0;max-width:100%}
+.front .extras summary{font-size:16px;color:var(--ink)}
+.front .extras[open]{background:#faf9f1ed;border-radius:12px;padding:8px 16px}
+.minutes{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;margin:12px 0 20px}
+.minutes strong{font:600 20px Georgia,serif}
+.minutes progress{display:block;width:100%;height:10px;border:0;grid-column:1/-1;accent-color:#357569}
+.fest>.primary{width:100%;text-align:center}
+.fest .deadline .row{margin-top:8px;padding:6px 0}
+.fest .note{margin:5px 0}
+@media(max-width:520px){.front{margin-left:6vw}.front .lead{max-width:88vw}.panel .primary{max-width:100%}}
