@@ -4,28 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; style-src 'self' 'unsafe-inline' file:; script-src 'self' 'unsafe-inline' file:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>AI DAYS｜4月 春の一枚</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: file:; style-src 'self' 'unsafe-inline' file:; script-src 'self' file:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>AI DAYS ｜ 春の一枚</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/guide.css">
+<link rel="preload" as="image" href="spring/title.jpg">
+<link rel="stylesheet" href="spring/days.css">
 </head>
 <body>
-<div id="app"></div>
-<div id="overlay"></div>
-<div id="toast" role="status" aria-live="polite"></div>
-<noscript><p style="padding:2rem">このゲームはJavaScriptを使います．ブラウザの設定で有効にしてください．</p></noscript>
-<script src="js/data/art.js"></script>
-<script src="js/data/materials.js"></script>
-<script src="js/data/script.js"></script>
-<script src="js/core/rules.js"></script>
-<script src="js/core/storage.js"></script>
-<script src="js/core/record.js"></script>
-<script src="js/ui/dom.js"></script>
-<script src="js/ui/parts.js"></script>
-<script src="js/ui/screens.js"></script>
-<script src="js/ui/guide.js"></script>
-<script src="js/ui/intro.js"></script>
-<script src="js/ui/app.js"></script>
-</body>
-</html>
+<div id="world" aria-hidden="true"></div>
+<main id="game" tabindex="-1"></main>
+<dialog id="sheet"></dialog>
+<noscript>JavaScriptを有効にしてください．</noscript>
+<script src="spring/days.js"></script>
+</body></html>
