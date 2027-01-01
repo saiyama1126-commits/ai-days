@@ -216,7 +216,7 @@
       then: { screen: 'last' },
     },
     s12: {
-      bg: 'slope', cast: [], clock: '', date: '',
+      bg: 'desk', cast: [], clock: '', date: '',
       lines: [
         { t: '窓の外で，桜がまた少し散った．答えは，まだ途中でいい．' },
         { cast: [c('mio', 'right', 'worry')], w: 'mio', t: '……ねえ，聞いた？ 試験中もAIを使っていいって，本当？' },
