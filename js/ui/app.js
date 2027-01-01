@@ -1,6 +1,6 @@
 /* 進行：場面の描画，入力，保存，メニュー */
 (function (root) {
-  const A = root.AIDays, { h } = A, M = A.materials, R = A.rules, S = A.script, P = A.parts, D = A.dom, X = A.screens;
+  const A = root.AIDays, { h } = A, M = A.materials, R = A.rules, S = A.script, P = A.parts, D = A.dom, X = A.screens, G = A.guide;
   const $app = document.getElementById('app');
   const storageOf = (k) => { try { const s = root[k]; s.setItem('aidays.test', '1'); s.removeItem('aidays.test'); return s; } catch (e) { return null; } };
   const store = (A.store = A.storage.open(storageOf('localStorage'), storageOf('sessionStorage')));
@@ -70,7 +70,7 @@
 
     let panel, view = s.scene + (line ? ':l' : ':t'), scr = null;
     if (line) {
-      panel = h('div.talk' + (line.msg ? '.ismsg' : ''), {}, h('button.say', { 'data-k': 'say', onclick: advance }, h('span.who', {}, line.w ? S.NAMES[line.w] + (line.msg ? '　メッセージ' : '') : ''), h('span.text', { 'aria-live': 'polite' }, line.t), h('span.more', { 'aria-hidden': 'true' }, '▽')),
+      panel = h('div.talk' + (line.msg ? '.ismsg' : ''), {}, h('button.say', { 'data-k': 'say', onclick: advance }, h('span.who', {}, line.w ? S.NAMES[line.w] + (line.msg ? '　メッセージ' : '') : ''), h('span.text', { 'aria-live': 'polite' }, line.t), h('span.more', { 'aria-hidden': 'true' }, 'つぎへ ▶')),
         read.has(lineId(c.i)) ? h('button.skip', { 'data-k': 'skip', onclick: skipRead }, '既読を送る') : null);
     } else if (c.n.then.choices) {
       const list = choiceSets[c.n.then.choices]();
@@ -83,9 +83,11 @@
     const [date, time] = clock ? ['4/12', clock] : P.clockText(s, c.n);
     /* 写真を大きく見せるあいだは，立ち絵を下げる */
     if (lastLine && /^photo:(group|shooter|gym)/.test(lastLine.card || '')) cast = [];
-    const node = h('div.game' + (sheet ? '.sheetmode' : '') + (!line && !scr ? '.choosing' : ''), {}, P.stage(bg, sheet ? [] : cast, line && line.w, line && line.ex, held, sheet),
-      h('div.top', {}, h('button.menu', { 'data-k': 'menu', 'aria-label': 'メニュー', onclick: menuLayer }, 'メニュー'), s.mode === 'lesson' ? h('span.lesson', {}, '授業') : null, date || time ? h('p.clock', { 'aria-label': '作中の時刻' }, h('span', {}, date), h('span', {}, time)) : null),
+    const node = h('div.game' + (G.showTime(s, !line) ? '.timed' : '') + (sheet ? '.sheetmode' : '') + (!line && !scr ? '.choosing' : ''), {}, P.stage(bg, sheet ? [] : cast, line && line.w, line && line.ex, held, sheet),
+      h('div.top', {}, h('button.menu', { 'data-k': 'menu', 'aria-label': 'メニュー', onclick: menuLayer }, 'メニュー'), s.mode === 'lesson' ? h('span.lesson', {}, '授業') : null, date || time ? h('p.clock', { 'aria-label': '作中の時刻' }, h('span', {}, date), h('span', {}, time)) : null, G.goalBar(s, !line), G.showTime(s, !line) ? G.timeline(s) : null),
       sheet ? h('main.sheet', { 'data-scroll': 'sheet' }, scr.el) : h('main.panel', {}, panel));
+    /* 絵のどこを押しても，台詞が進む */
+    if (line) node.querySelector('.stage').addEventListener('click', advance);
     const same = view === lastView; if (!same) { shownAt = performance.now(); lastView = view; }
     const kept = D.replace($app, node);
     if (!kept || !same) A.focusMain();
@@ -110,7 +112,7 @@
     if (!D.replace($app, node)) A.focusMain();
   }
   function resume(r) { A.state = r.state; collect(); if (r.status === 'recovered') { save(); D.toast('最新の記録が読めなかったため，ひとつ前の記録から再開します．'); } resetKeep(); A.render(); }
-  function resetKeep() { Object.assign(A.keep, { aiSet: {}, aiReply: null, tab: 'msg', soloSet: {}, soloNote: '', hint: false, drafts: {}, lastText: null, decision: null, copied: null, redo: false, redoX: false }); }
+  function resetKeep() { Object.assign(A.keep, { aiSet: {}, aiReply: null, tab: 'msg', soloSet: {}, soloNote: '', hint: false, drafts: {}, lastText: null, decision: null, copied: null, step: null, redo: false, redoX: false }); }
   function begin(opts) { D.closeAll(); resetKeep(); store.clear(opts.mode || 'main'); A.state = R.create(Object.assign({ playId: newId() }, opts)); save(); lastView = ''; A.render(); }
   async function startNew() {
     const r = store.load('main');
