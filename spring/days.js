@@ -121,7 +121,7 @@ function timeHint(cost){
 }
 function route(k,v){
  const reason={notice:'工事の内容を確かめる',author:'写真を公開できるか聞く',club:'撮影のコツを探す',proof:'AIが何を知っていたか見る'}[k];
- return btn(v.name+'　›　'+reason+'｜'+timeHint(v.cost),()=>go('visit',{spot:k,visited:[...s.visited,k]},v.cost),'route');
+ return btn(v.name+'　›　'+reason+'｜'+timeHint(v.cost),()=>go('visit',{spot:k,checkStep:0,checkLine:null,visited:[...s.visited,k]},v.cost),'route');
 }
 function paths(){
  const left=1015-s.time;
@@ -130,8 +130,32 @@ function paths(){
  '<p class="until">'+(left>=0?'17時の撮影まで，寄り道できるのはあと'+left+'分．':'17時の撮影には遅れそう．ヒナに連絡してみよう．')+'</p>'+
  (pick&&!seen(pick)&&left>=places[pick].cost?'<p class="note">'+advice[s.wish]+'</p>':'')+
  '<div class="routes">'+Object.entries(places).filter(([k,v])=>!seen(k)&&s.time+v.cost<=1025).map(([k,v])=>route(k,v)).join('')+'</div>'+
- rows([['AIと下書きを練る　／　1往復 2分',()=>go('ai')],['中庭へ向かう　'+clock(s.time+5)+' 着'+(left<0?'（撮影後）':''),()=>go('meet',{onTime:s.time+5<=1020},Math.max(5,1020-s.time))],['今の写真で投稿を考える',()=>go('publish')]])+
+ rows([...(seen('notice')?[[ '掲示と下書きをもう一度見る',()=>go('visit',{spot:'notice',checkStep:0,checkLine:null})]]:[]),['AIと下書きを練る　／　1往復 2分',()=>go('ai')],['中庭へ向かう　'+clock(s.time+5)+' 着'+(left<0?'（撮影後）':''),()=>go('meet',{onTime:s.time+5<=1020},Math.max(5,1020-s.time))],['今の写真で投稿を考える',()=>go('publish')]])+
  (s.visited.length?'<details><summary>集めた情報を読む（'+s.visited.length+'）</summary>'+s.visited.map(k=>'<p>'+facts[k]+'</p>').join('')+'</details>':''));
+}
+const noticeLines=['夏休み中，旧校舎の窓枠を交換します．','工事後も校舎は使用します．','ガラスは今のものを再利用します．','この掲示だけではわからない'];
+function board(){
+ const second=s.checkStep===1;
+ const pick=s.checkLine;
+ const done=pick===(second?3:1);
+ const replies=second?[
+ '交換するのは窓枠だね．ガラスを入れた年も書いてある？',
+ 'これで校舎の今後はわかるね．ガラスの年代はどうかな？',
+ '今のガラスを使うのは確かだね．でも，途中で一度交換していたら？',
+ 'そっか，今のガラスがいつからあるかは別だね．「創立当時から」は外すよ．昔の写真，探してみようかな．'
+ ]:[
+ '窓枠の工事はあるね．工事が終わったあとのことも書いてない？',
+ 'あ，工事のあとも使うんだ！ 「取り壊し」って書いたら，みんなびっくりするよな．',
+ 'ガラスだけなら別の建物でも使えるよね．校舎自体はどうなる？',
+ '工事のあとはどうなるんだろ．もう一度，真ん中の行を見てみて．'
+ ];
+ return panel('ren','<small>昇降口　／　レンと下書きを確認　'+(second?'2':'1')+' / 2</small>'+
+ '<p class="bubble">'+(second?'レン「じゃあ，『創立当時のガラスが今も残る』って書ける？　根拠になる行，あるかな」':'レン「AIが書いた『取り壊される旧校舎，今年で最後の春』って，掲示のどの行と食い違う？」')+'</p>'+
+ '<div class="bulletin"><strong>校舎整備のお知らせ　4月11日</strong>'+
+ noticeLines.map((line,i)=>btn((i===pick?'▶ ':'')+line,()=>go('visit',{checkLine:i}),'evidence'+(i===pick?' marked':'')+(i===3?' unsure':''))).join('')+'</div>'+
+ (pick==null?'<p class="note">一つ選んでレンに教える．何度選んでも時間は進みません．</p>':'<p role="status">レン「'+replies[pick]+'」</p>')+
+ (done&&!second?btn('レンの次の案を読む',()=>go('visit',{checkStep:1,checkLine:null}),'primary'):'')+
+ btn('廊下へ戻る',()=>go('map'),done&&second?'primary':'row'));
 }
 const scenes={
  wish:()=>talk('title','四月　／　高校生活のはじまり','この春，いちばん楽しみなのは？',goals.map((label,wish)=>[label,()=>go('opening',{wish})])),
@@ -157,7 +181,7 @@ const scenes={
  draft:()=>talk('ren','レン','「取り壊される旧校舎，今年で最後の春」……ちょっと良くない？ AIが一発で書いた．ヒナの写真つけて，これで出そうよ．',[['取り壊しって，誰から聞いた？',()=>go('ask')],['今の写真で投稿を考える',()=>go('publish')],['廊下で調べる',()=>go('map')],['AIに根拠を聞く',()=>go('ai',{inputs:['base','rumor']})]]),
  ask:()=>talk('ren','レン','夏に工事するって聞いたけど……あれ？ 俺，壊すって言ったっけ．元のチャット，ミオに転送したはず．',[['廊下で考える',()=>go('map')]]),
  map:paths,
- visit:()=>{const v=places[s.spot];return talk(v.bg,v.who,v.line,[[s.first?'教室へ':'廊下へ',()=>go(s.first?'class':'map',{first:false})]])},
+ visit:()=>{if(s.spot==='notice')return board();const v=places[s.spot];return talk(v.bg,v.who,v.line,[[s.first?'教室へ':'廊下へ',()=>go(s.first?'class':'map',{first:false})]])},
  ai:lab,
  meet:()=>talk(s.onTime?'hina':'window',s.onTime?'ヒナ':'ヒナからのメッセージ',s.onTime?'来た！ ほら，窓の右側，もう光り始めてる．どこにピント合わせる？':(s.promise?'待ってたんだけど，':'')+'もう光，消えちゃった．さっき私が撮った写真送るね．今日のは新歓に使っていいよ！',s.onTime?[
  ['窓を撮る',()=>go('shot',{picture:'窓'})],['ヒナの笑顔を撮る',()=>go('shot',{picture:'ヒナ'})],...(seen('club')?[['足もとの水たまりを狙う',()=>go('shot',{picture:'水鏡'})]]:[])]:[['写真を受け取る',()=>go('publish',{picture:'今日の窓'})]]),

@@ -98,3 +98,9 @@ header{font-size:15px}
 .scene button{padding:10px 14px;border-radius:9px;background:#142d45b8;border:1px solid #fffc;min-height:48px}
 .scene button:hover,.scene button:focus-visible{background:#fff;color:#203448;text-shadow:none}
 @media(max-aspect-ratio:1/1){.choices{gap:7px}.front{padding-top:40dvh}.front button{font-size:16px}.front .lead{font-size:15px}}
+.bulletin{margin:16px 0;padding:14px;background:#fffdf7;color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 9px #17374c0a}
+.bulletin strong{display:block;text-align:center;font:600 1rem/2 var(--serif);margin-bottom:8px}
+.bulletin .evidence{display:block;width:100%;border-top:1px solid var(--line);padding:11px 7px;color:var(--ink)}
+.bulletin .unsure{color:#476170;border-top:1px dashed #82939b}
+.bulletin .evidence:is(:hover,:focus-visible){background:#edf3f4}
+.bulletin .evidence.marked{background:#ffedb6;box-shadow:inset 3px 0 #a7782b}
