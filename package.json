@@ -1,0 +1,10 @@
+{
+  "name": "ai-days-april",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI DAYS 4月編．遊ぶだけなら導入は不要です",
+  "scripts": {
+    "test": "node --test",
+    "build": "node tools/build-single.mjs AI_DAYS_4月編.html"
+  }
+}
