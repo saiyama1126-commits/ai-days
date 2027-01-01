@@ -40,7 +40,7 @@
   /* 背景と立ち絵．前の背景から静かに切り替える */
   let lastBg = null, bgEl = null;
   function stage(bg, cast, speaker, ex, inner, blur) {
-    const host = h('div.stage' + (blur ? '.blur' : '') + ((cast || []).length > 1 ? '.n' + cast.length : '') + (inner && inner.classList.contains('docs3') ? '.hasdocs' : '') + (inner ? '.withcard' : ''), {});
+    const host = h('div.stage.on-' + bg + (blur ? '.blur' : '') + ((cast || []).length > 1 ? '.n' + cast.length : '') + (inner && inner.classList.contains('docs3') ? '.hasdocs' : '') + (inner ? '.withcard' : ''), {});
     if (lastBg && lastBg !== bg) host.append(h('img.bg', { src: asset('bg/' + lastBg), alt: '' }));
     bgEl = h('img.bg' + (lastBg !== bg ? '.fadein' : ''), { src: asset('bg/' + bg), alt: '' });
     lastBg = bg; host.append(bgEl);

@@ -175,9 +175,9 @@
       lines: [
         { when: ['promisedLate', 'renSorry'], cast: [c('ren', 'center', 'smile')], w: 'ren', t: 'おう．連絡くれたら，もうちょい粘ったのに' },
         { when: ['promisedLate', 'renThanks'], cast: [c('ren', 'center', 'smile')], w: 'ren', t: 'ヒナがさ，最後まで入口の方見てたんだよ．次は四人な' },
-        { when: 'saidLibrary', w: 'mio', t: '昨日の案内，いちばん新しいメッセージは体育館だったよね．どうして図書室前にしたの？' },
-        { when: 'saidAV', w: 'mio', t: '昨日の案内，視聴覚室になってたよね．いちばん新しいメッセージは体育館で，先生の連絡は図書室前．どう決めたらいいんだろう' },
-        { when: 'saidGym', w: 'mio', t: '昨日の案内，体育館になってたよね．いちばん新しいメッセージだったから？ どう決めたらいいんだろう' },
+        { when: 'saidLibrary', cast: [c('mio', 'right')], w: 'mio', t: '昨日の案内，いちばん新しいメッセージは体育館だったよね．どうして図書室前にしたの？' },
+        { when: 'saidAV', cast: [c('mio', 'right')], w: 'mio', t: '昨日の案内，視聴覚室になってたよね．いちばん新しいメッセージは体育館で，先生の連絡は図書室前．どう決めたらいいんだろう' },
+        { when: 'saidGym', cast: [c('mio', 'right')], w: 'mio', t: '昨日の案内，体育館になってたよね．いちばん新しいメッセージだったから？ どう決めたらいいんだろう' },
       ],
       then: { choices: 'reason1', prompt: 'いまの自分なら，どう説明する？' },
     },
@@ -216,7 +216,7 @@
       then: { screen: 'last' },
     },
     s12: {
-      bg: 'slope', cast: [], clock: '', date: '',
+      bg: 'desk', cast: [], clock: '', date: '',
       lines: [
         { t: '窓の外で，桜がまた少し散った．答えは，まだ途中でいい．' },
         { cast: [c('mio', 'right', 'worry')], w: 'mio', t: '……ねえ，聞いた？ 試験中もAIを使っていいって，本当？' },

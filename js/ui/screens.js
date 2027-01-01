@@ -27,7 +27,6 @@
     }
     if (A.state.rev === rev) go();
   }
-  const after = (kind, id) => { const e = R.estimate(A.state, kind, id); return e.min + '分　' + R.clock(e.to) + 'に終わる'; };
 
   /* ---------- スマホ（連絡・資料・作中AI） ---------- */
   function openPhone(tab) { if (tab) keep.tab = tab; D.openLayer(phoneView, { cls: 'phonelayer', label: 'スマホ' }); }
@@ -83,40 +82,6 @@
 
   /* ---------- 場面ごとの画面 ---------- */
   const screens = {
-    desk() {
-      const s = A.state, n = ['B', 'C'].filter((k) => !s.opened[k]).length;
-      return { kind: 'sheet', el: h('section.deskview', {}, head('机の上', '送るのは16:55まで．五時には，窓が光る．'),
-        h('div.deskitems', {},
-          h('button.paper.poster', { 'data-k': 'poster', onclick: () => { act('open', { id: 'A' }, { quiet: true }); D.openLayer((l) => h('div.confirm.wide', {}, P.docCard(M.docs.A), h('div.row', {}, h('button.btn', { 'data-k': 'x', onclick: () => l.close() }, '机に戻す'))), { cls: 'center', label: 'ポスター' }); } }, h('small', {}, '放送部'), h('b', {}, '体験会'), h('span', {}, 'ポスターを読む')),
-          h('button.minphone', { 'data-k': 'minphone', onclick: () => openPhone('msg') }, h('b', {}, '16:10'), h('span', {}, '連絡 2件'), h('small', {}, n ? '未開封 ' + n + '件' : '開封ずみ')),
-          h('button.paper', { 'data-k': 'print', onclick: () => D.openLayer((l) => h('div.confirm.wide', {}, P.handout(), h('div.row', {}, h('button.btn', { 'data-k': 'x', onclick: () => l.close() }, '机に戻す'))), { cls: 'center', label: 'プリント' }) }, h('small', {}, '情報'), h('b', {}, '課題'), h('span', {}, 'プリントを読む'))),
-        h('div.foot', {}, h('button.btn.primary', { 'data-k': 'start', 'data-first': true, onclick: () => act('go', { scene: 's04' }) }, '下書きをはじめる'))) };
-    },
-    route() {
-      const r = (id, sub) => opt(id, R.ROUTE_LABEL[id], after('route', id), () => timed('route', id, () => act('route', { id, log: ['>' + R.ROUTE_LABEL[id]] })), { 'aria-describedby': 'rd' + id });
-      return { kind: 'sheet', el: h('section.narrow', {}, head('下書きを，どう作る？', 'どの作り方でも，あとで何度でも直せる．'),
-        h('div.opts', {}, [['gen', '手元のポスターをAIに渡して，一文にしてもらう'], ['frame', 'AIに，案内に必要なことを聞く'], ['self', '白い欄に，自分で書く']].map(([id, t]) => h('div.optwrap', {}, r(id), h('p.small', { id: 'rd' + id }, t)))),
-        h('div.foot', {}, phoneBtn('msg'), h('button.btn', { 'data-k': 'back', onclick: () => act('go', { scene: 's03' }) }, '机に戻る'))) };
-    },
-    corridor() {
-      const s = A.state, left = Object.keys(R.PLACE_LABEL).filter((id) => R.canVisit(s, id));
-      const words = { hallway: '貼り紙の前に，ヒナがいる', library: '窓の奥に，ミオが見える', gym: 'ボールの音がする．レンだ' };
-      return { kind: 'hub', caption: s.visits.length ? (left.length ? 'もう一か所，寄っていける．まっすぐ仕上げてもいい．' : 'あとは，案内を仕上げるだけ．') : 'どこかに寄ってもいいし，このまま仕上げてもいい．',
-        el: h('nav.places', { 'aria-label': '行き先' }, left.map((id) => opt(id, R.PLACE_LABEL[id], after('visit', id), () => timed('visit', id, () => act('visit', { id, log: ['>' + R.PLACE_LABEL[id]] })), { title: words[id] })),
-          opt('finish', '案内を仕上げる', 'この先の送信に5分', () => act('go', { scene: 's06' })), phoneBtn()) };
-    },
-    compose: () => composer(false),
-    fix: () => composer(true),
-    after() {
-      const s = A.state, rl = S.choices.roomReply;
-      return { kind: 'sheet', el: h('section.narrow', {}, head(s.fix ? '訂正を送った' : '案内を送った'),
-        history(s),
-        s.roomReply ? h('p.said', {}, h('small', {}, '部屋の質問への返事'), rl.find((x) => x[0] === s.roomReply)[1])
-          : h('div', {}, h('p', {}, h('b', {}, '「集合って，活動する部屋と同じですか？」'), h('br'), '返事をする（0分）'), h('div.opts', {}, rl.map(([id, t]) => opt('rr' + id, t, '', () => act('roomReply', { id, log: ['>' + t] }))))),
-        h('div.foot', {}, h('button.btn', { 'data-k': 'see', onclick: () => openPhone('msg') }, '資料を開き直す（0分）'),
-          s.fix ? null : h('button.btn', { 'data-k': 'fix', onclick: () => act('go', { scene: 's07f' }) }, '訂正を書く（送ると5分，1回だけ）'),
-          h('button.btn.primary', { 'data-k': 'travel', onclick: () => timed('travel', null, () => act('travel', { log: ['>中庭へ向かう'] })) }, (s.fix ? '中庭へ向かう' : 'このまま中庭へ向かう') + '（' + R.clock(s.t + R.COST.travel) + '着）'))) };
-    },
     confidence() {
       const s = A.state, v = s.night.confidence;
       return { kind: 'sheet', el: h('section.narrow', {}, head('明日，根拠を説明できそう？', '資料を選んだ理由を，自分の言葉で．いまの感じで答えていい．'),
@@ -131,7 +96,7 @@
     newtask() {
       const s = A.state, m = s.morning, a = keep.drafts.nt || (keep.drafts.nt = {}), T = M.newTask;
       const form = (first) => h('div', {}, Object.keys(T.items).map((k) => h('div.field', {}, h('b', {}, T.items[k].label), radio(T.items[k].label, T.items[k].options, a[k], (v) => { a[k] = v; A.render(); }))),
-        h('div.foot', {}, h('button.btn.primary', { 'data-k': 'ans', disabled: !Object.keys(T.items).every((k) => a[k]), onclick: () => { const x = Object.assign({}, a); keep.drafts.nt = {}; keep.redo = false; act('newTask', { answers: x }); } }, first ? 'この内容で答える' : '見直した内容で答える')));
+        h('div.foot', {}, h('button.btn.primary', { 'data-k': 'ans', disabled: remain(T, a) > 0, onclick: () => { const x = Object.assign({}, a); keep.drafts.nt = {}; keep.redo = false; act('newTask', { answers: x }); } }, remain(T, a) ? 'あと' + remain(T, a) + 'つ選ぶ' : first ? 'この内容で答える' : '見直した内容で答える')));
       const left = h('div.docs', { 'data-scroll': 'ntdocs' }, T.docs.map((d) => P.docCard(d)));
       let right;
       if (!m.new1) right = [h('p', {}, '三つの連絡から，体験に来る人へ伝える内容を選ぶ．'), form(true)];
@@ -163,7 +128,7 @@
     exit() {
       const s = A.state, T = M.exitTask, x = s.exit, a = keep.drafts.ex || (keep.drafts.ex = {});
       const form = () => h('div', {}, Object.keys(T.items).map((k) => h('div.field', {}, h('b', {}, T.items[k].label), radio(T.items[k].label, T.items[k].options, a[k], (v) => { a[k] = v; A.render(); }))),
-        h('button.btn.primary', { 'data-k': 'ans', disabled: !Object.keys(T.items).every((k) => a[k]), onclick: () => { const v = Object.assign({}, a); keep.drafts.ex = {}; keep.redoX = false; act('exit', { answers: v }); } }, 'この判断で答える'));
+        h('button.btn.primary', { 'data-k': 'ans', disabled: remain(T, a) > 0, onclick: () => { const v = Object.assign({}, a); keep.drafts.ex = {}; keep.redoX = false; act('exit', { answers: v }); } }, remain(T, a) ? 'あと' + remain(T, a) + 'つ選ぶ' : 'この判断で答える'));
       const right = [];
       if (!x.first) right.push(h('p', {}, 'AIの案を，どこまで採用する？'), form());
       else {
@@ -175,27 +140,10 @@
       return { kind: 'sheet', el: h('section.split', {}, head('退出課題', '作品の募集に応募する．AIに案を頼んだら「木曜までに800字」と返ってきた．'), h('div.cols', {}, h('div.docs', { 'data-scroll': 'exdocs' }, T.docs.map((d) => P.docCard(d))), h('div.pane', { 'data-scroll': 'expane' }, right))) };
     },
   };
+  const remain = (T, a) => Object.keys(T.items).filter((k) => !a[k]).length;
   const confText = (s) => (s.night.confidence === null ? '未回答' : s.night.confidence === 'hold' ? '保留' : s.night.confidence + '％');
   const gradeView = (title, g) => h('div.grade', {}, h('h3', {}, title), Object.values(g).map((x) => h('div.gitem', {}, h('p', {}, h('b', {}, x.label + '：' + x.chosen), h('span.mark', {}, x.ok ? '資料と合っている' : '資料では「' + x.answer + '」')), h('p.quote', {}, x.from + '「' + x.quote + '」'), x.note ? h('p.small', {}, x.note) : null)));
   const history = (s) => h('ol.history', {}, [['最初の案内', s.first], ['訂正', s.fix]].filter((x) => x[1]).map(([t, m]) => h('li', {}, h('small', {}, t + '　' + R.clock(m.sentAt) + (m.sentAt <= R.DEADLINE ? '' : '（締切後）')), h('p', {}, m.text))));
-
-  /* 参照資料と送信文を並べて見比べる */
-  function composer(isFix) {
-    const s = A.state, d = s.draft, text = R.sentence(d), ev = s.evidence;
-    const src = Object.values(M.docs).map((doc) => s.opened[doc.id] ? P.docCard(doc) : h('button.doc.closed', { 'data-k': 'op' + doc.id, onclick: () => act('open', { id: doc.id }) }, h('b', {}, doc.id), ' ' + doc.from, h('time', {}, doc.stamp), h('span.dot', {}, 'まだ開いていない．押して読む')));
-    const same = isFix && R.sameText(d, s.first.fields), e = R.estimate(s, isFix ? 'fix' : 'send');
-    const right = [
-      isFix ? history(s) : null,
-      Object.keys(M.fields).map((k) => h('div.field', {}, h('b', {}, M.fields[k].label), radio(M.fields[k].label, M.fields[k].options, d[k], (v) => act('draft', { key: k, value: v })))),
-      h('div.field.ev', {}, h('b', {}, '根拠の資料'), h('div', {}, h('p.small', {}, 'いくつ選んでもよい．選ばずに送ることもできる．'), h('div.picks.inline', {}, Object.values(M.docs).map((x) => check('ev' + x.id, x.id + '｜' + x.from, ev[x.id], (v) => act('evidence', { id: x.id, on: v })))),
-        ev.C ? h('div.ccheck', {}, h('p', {}, 'Cの話は，どの情報と照らし合わせた？'), radio('Cの照合先', ['A', 'B', 'none'], s.cCheck, (v) => act('cCheck', { id: v }), { A: 'Aと', B: 'Bと', none: 'まだ照らしていない' })) : null)),
-    ];
-    return { kind: 'sheet', el: h('section.split.compose', {}, head(isFix ? '訂正を書く' : '案内を仕上げる', isFix ? '最初の案内は残る．訂正を送れるのは1回だけ．' : '資料と見比べて，四つの欄を決める．直すのに時間はかからない．'),
-      h('div.cols', {}, h('div.docs', { 'data-scroll': 'docs' }, src, phoneBtn('ai')), h('div.pane', { 'data-scroll': 'pane' }, right)),
-      h('div.preview', {}, h('div.previewtext', { 'aria-live': 'polite' }, h('small', {}, '送る文'), h('p', {}, text || '（まだ決めていない欄：' + R.FIELD_KEYS.filter((k) => !d[k]).map((k) => M.fields[k].label).join('，') + '）')),
-        h('div.row', {}, h('button.btn', { 'data-k': 'back', onclick: () => act('go', { scene: isFix ? 's07r' : 's05' }) }, isFix ? 'やめて戻る' : '廊下に戻る'),
-          h('button.btn.primary', { 'data-k': 'send', disabled: !text || same, onclick: () => timed(isFix ? 'fix' : 'send', null, () => act(isFix ? 'fix' : 'send', { log: ['>' + text] })) }, same ? '最初の案内と同じ文です' : (isFix ? '訂正を送る' : '送信する') + '（5分，' + R.clock(e.to) + '）')))) };
-  }
 
   /* ---------- 夜の練習，日記，アルバム ---------- */
   function quizLayer() {
@@ -228,5 +176,5 @@
     const got = A.store.album(A.state ? A.state.mode : 'main');
     D.openLayer((l) => h('div.confirm.wide', {}, h('h3', {}, '写真'), h('div.album', {}, ['senpai', 'group', 'shooter', 'window', 'gym', 'shiori'].map((id) => got.includes(id) ? h('div', {}, P.photo(id), h('p.caption', {}, P.PHOTOS[id].title)) : h('div', {}, h('div.photo.blank', {}, 'まだ見ていない一枚')))), h('div.row', {}, h('button.btn', { 'data-k': 'x', onclick: () => l.close() }, '閉じる'))), { cls: 'center', label: '写真' });
   }
-  A.screens = { screens, opt, radio, check, area, head, openPhone, albumLayer, diaryLayer };
+  A.screens = { screens, timed, phoneBtn, history, opt, radio, check, area, head, openPhone, albumLayer, diaryLayer };
 })(globalThis);
