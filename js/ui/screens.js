@@ -90,7 +90,7 @@
     },
     night() {
       const s = A.state;
-      const memo = () => D.openLayer((l) => { let t = s.night.memo; return h('div.confirm.wide', {}, h('h3', {}, '自分で一行メモ'), area('memo', A.state.night.memo, (v) => { t = v; act('memo', { text: v }, { quiet: true }); }, '今日のこと，明日話すこと．何でも', '夜のメモ'), h('p.small', {}, '書かなくてもかまいません．書いた内容はこの端末の中だけに残ります．'), h('div.row', {}, h('button.btn', { 'data-k': 'x', onclick: () => l.close() }, 'ノートを閉じる'))); }, { cls: 'center', label: 'メモ' });
+      const memo = () => memoLayer('自分で一行メモ');
       return { kind: 'hub', caption: '寝るまで，あと少し．', el: h('nav.places', { 'aria-label': '夜の過ごし方' }, opt('memo', '自分で一行メモ', '', memo), opt('quiz', 'AIに質問してもらう', '', quizLayer), opt('diary', '日記を見る', '', diaryLayer), opt('sleep', '休む', '翌朝へ', () => act('go', { scene: 's10' }))) };
     },
     newtask() {
@@ -120,7 +120,7 @@
     },
     end() {
       const s = A.state;
-      return { kind: 'sheet', el: h('section.endview', {}, h('p.next', {}, '5月へつづく（準備中）'), diary(s),
+      return { kind: 'sheet', el: h('section.endview', {}, h('p.next', {}, '5月へつづく（準備中）'), diary(s, () => A.render()),
         h('div.foot.wrap', {}, h('button.btn.primary', { 'data-k': 'again', onclick: () => A.restart('start') }, '別の放課後を試す'), s.checkpoints.beforeSend ? h('button.btn', { 'data-k': 'before', onclick: () => A.restart('beforeSend') }, '最初の送信の直前に戻る') : null,
           h('button.btn', { 'data-k': 'album', onclick: albumLayer }, '写真を見る'), h('button.btn', { 'data-k': 'rec', onclick: A.recordLayer }, '記録を見る・書き出す'),
           s.mode === 'lesson' ? h('button.btn', { 'data-k': 'toexit', onclick: () => act('go', { scene: 'lessonExit' }) }, '退出課題へ') : null, h('button.btn', { 'data-k': 'title', onclick: A.toTitle }, 'タイトルへ'))) };
@@ -160,7 +160,11 @@
             : h('button.btn.primary', { 'data-k': 'qn', onclick: () => { act('quiz', { id: q.id, text: txt[q.id] || '' }, { quiet: true }); l.refresh(); } }, '説明してみた')));
     }, { cls: 'center', label: '説明の練習' });
   }
-  function diary(s) {
+  /* 夜のメモと日記の「書き加える」は，同じ一つのメモを書く */
+  function memoLayer(title, after) {
+    D.openLayer((l) => h('div.confirm.wide', {}, h('h3', {}, title), area('memo', A.state.night.memo, (v) => act('memo', { text: v }, { quiet: true }), '今日のこと，明日話すこと．何でも', '日記のメモ'), h('p.small', {}, '書かなくてもかまいません．書いた内容はこの端末の中だけに残ります．'), h('div.row', {}, h('button.btn', { 'data-k': 'x', onclick: () => l.close() }, 'ノートを閉じる'))), { cls: 'center', label: 'メモ', onclose: after });
+  }
+  function diary(s, after) {
     const o = R.outcome(s), L = [];
     if (s.invite) L.push('ヒナに「' + R.INVITE_LABEL[s.invite] + '」と返した．');
     if (s.route) L.push({ gen: '案内は，AIの下書きから作った．', frame: '案内は，AIに必要なことを聞いてから作った．', self: '案内は，自分で書いた．' }[s.route]);
@@ -169,9 +173,9 @@
     if (s.fix) L.push(R.clock(s.fix.sentAt) + '　訂正を送った．「' + s.fix.text + '」');
     if (o && s.arrivedAt !== null) L.push(R.clock(s.arrivedAt) + '　中庭に着いた．');
     return h('div.book', {}, h('div.page.left', {}, s.photo ? [h('div.taped', {}, P.photo(s.photo)), h('p.caption', {}, P.PHOTOS[s.photo].title)] : null, s.visits.some((v) => v.id === 'library') ? h('div.shiori', {}, P.photo('shiori')) : null),
-      h('div.page.right', {}, h('h3', {}, '4月12日　放課後'), h('ul', {}, L.map((t) => h('li', {}, t))), s.night.memo ? h('p.memo', {}, s.night.memo) : null, h('p.theme', {}, 'AIにどこまで任せる？')));
+      h('div.page.right', {}, h('h3', {}, '4月12日　放課後'), h('ul', {}, L.map((t) => h('li', {}, t))), s.night.memo ? h('p.memo', {}, s.night.memo) : null, h('button.btn.write', { 'data-k': 'write', onclick: () => memoLayer('日記に書き加える', after) }, s.night.memo ? '書き直す' : '書き加える'), h('p.theme', {}, 'AIにどこまで任せる？')));
   }
-  function diaryLayer() { D.openLayer((l) => h('div.bookwrap', {}, diary(A.state), h('div.row', {}, h('button.btn', { 'data-k': 'x', onclick: () => l.close() }, '日記を閉じる'))), { cls: 'center', label: '日記' }); }
+  function diaryLayer() { D.openLayer((l) => h('div.bookwrap', {}, diary(A.state, () => l.refresh()), h('div.row', {}, h('button.btn', { 'data-k': 'x', onclick: () => l.close() }, '日記を閉じる'))), { cls: 'center', label: '日記' }); }
   function albumLayer() {
     const got = A.store.album(A.state ? A.state.mode : 'main');
     D.openLayer((l) => h('div.confirm.wide', {}, h('h3', {}, '写真'), h('div.album', {}, ['senpai', 'group', 'shooter', 'window', 'gym', 'shiori'].map((id) => got.includes(id) ? h('div', {}, P.photo(id), h('p.caption', {}, P.PHOTOS[id].title)) : h('div', {}, h('div.photo.blank', {}, 'まだ見ていない一枚')))), h('div.row', {}, h('button.btn', { 'data-k': 'x', onclick: () => l.close() }, '閉じる'))), { cls: 'center', label: '写真' });
