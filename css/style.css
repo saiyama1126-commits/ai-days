@@ -116,6 +116,7 @@ textarea{width:100%;border:1px solid #8d93a0;background:#fffefa;padding:.6rem .8
 
 /* タイトル */
 .trio{position:absolute;inset:0;pointer-events:none}.trio img{position:absolute;height:106%;top:22%;transform:translateX(-50%);filter:drop-shadow(0 8px 20px rgba(40,40,60,.3))}.trio .ren{left:59%;top:20%}.trio .hina{left:87%;top:27%}.trio .mio{left:73%;top:29%}
+.titleart{display:none}@media (min-aspect-ratio:5/4){.onepic .titleart{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%}.onepic .trio{display:none}}
 .titlebox{position:absolute;z-index:2;left:9%;top:50%;transform:translateY(-52%);color:var(--ink)}.titlebox::before{content:"";position:absolute;inset:-4rem -6rem -4rem -12rem;background:radial-gradient(closest-side,rgba(250,252,255,.88),rgba(250,252,255,.66) 52%,transparent);z-index:-1}
 h1{font-family:"Hoefler Text","Yu Mincho",YuMincho,Garamond,"Times New Roman",serif;font-weight:400;font-size:clamp(2.9rem,6.6vw,5.4rem);letter-spacing:.16em;line-height:1.1;white-space:nowrap}.sub{font-family:var(--mincho);letter-spacing:.25em;margin:.4rem 0 1.6rem}
 .titlemenu{display:grid;justify-items:start;gap:.35rem}.titleitem{font-family:var(--mincho);font-size:1.4rem;letter-spacing:.18em;min-height:50px;min-width:9.6em;text-align:left;border-bottom:1px solid var(--ink);padding:.1rem .3rem}.titleitem:hover,.titleitem:focus-visible{background:rgba(255,255,255,.75);border-bottom-width:2px}.note{max-width:24rem;margin-top:1rem;background:var(--paper);padding:.5rem .9rem;font-size:.92rem}

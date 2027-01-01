@@ -104,7 +104,7 @@
     const has = store.load('main');
     const item = (k, t, fn) => h('button.titleitem', { 'data-k': k, onclick: fn }, t);
     lastView = 'title';
-    const node = h('div.game.title', {}, P.stage('slope', [], null, null, null), h('div.trio', { 'aria-hidden': 'true' }, ['ren_normal', 'hina_normal', 'mio_smile'].map((n) => h('img.' + n.split('_')[0], { src: P.asset('chara/' + n), alt: '' }))),
+    const node = h('div.game.title' + (A.art.title ? '.onepic' : ''), {}, P.stage('slope', [], null, null, null), A.art.title ? h('img.titleart', { src: P.asset('bg/title'), alt: '' }) : null, h('div.trio', { 'aria-hidden': 'true' }, ['ren_normal', 'hina_normal', 'mio_smile'].map((n) => h('img.' + n.split('_')[0], { src: P.asset('chara/' + n), alt: '' }))),
       h('main.titlebox', {}, h('h1', {}, 'AI DAYS'), h('p.sub', {}, '4月　春の一枚'), h('nav.titlemenu', { 'aria-label': 'タイトル' },
         item('new', 'はじめから', startNew), has.state ? item('cont', 'つづきから', () => resume(has)) : null, item('about', 'このゲームについて', () => A.intro()), item('lesson', '授業で使う', lessonLayer), item('set', '設定', settingsLayer)),
       has.status === 'broken' ? h('p.note', {}, '前の記録を読み込めませんでした．「はじめから」で遊べます．写真は残っています．') : null,
