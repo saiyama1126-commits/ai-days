@@ -113,3 +113,13 @@ header{font-size:15px}
 .phrase{text-align:center;font:600 17px/1.6 var(--serif);background:#f8f0dd;border-radius:6px;padding:8px}
 .phrase:after{content:' ⇄';color:#775d39}
 .phrase:hover,.phrase:focus-visible{background:#ffe4b5}
+.tally{width:100%;margin:16px 0;border-collapse:collapse;background:#fffef9;font-variant-numeric:tabular-nums;text-align:center}
+.tally caption{text-align:left;font-size:14px;color:#415c6a;padding-bottom:6px}
+.tally thead{background:#28495a;color:white}
+.tally th,.tally td{padding:9px 3px;border-bottom:1px solid var(--line)}
+.tally tbody th{background:#e5eeed}
+@media(max-width:380px){.tally{font-size:14px}}
+.ten{display:flex;gap:10px;align-items:center;margin:7px 0;font-size:14px}
+.ten span{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:224px}
+.ten i{aspect-ratio:1;border-radius:50%;border:1px solid #789293;background:#fff}
+.ten i.filled{background:#216361;border-color:#216361}

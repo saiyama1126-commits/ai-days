@@ -18,12 +18,13 @@ function start(skip=false){
  go(skip?'invite':'wish');
 }
 function guide(){
+ if(thirdDay())return popup('<h2>展示の発表</h2><p>朝はAIと準備できます．発表では新しい集計表を読み，どちらのクラスで来た人数が多いか，来た割合が高いかを理由と一緒に説明しよう．</p>');
  if(tomorrow())return popup('<h2>校内展示の招待状</h2><p>朝の連絡に返事をして，昼の展示に生徒を招こう．AIの下書きと委員会の決定を見比べて，時刻・場所・参加条件を確認しよう．言葉を押すと表現が切り替わります．</p>');
  popup('<small>四月　／　春の一枚</small><h2>今日のあなたは，新歓SNSの投稿係．</h2>'+
  '<p>新入生に学校の魅力を伝えるため，友達と写真を選び，紹介文を考えます．AIの下書きをそのまま使うか，直すか，投稿を見送るかはあなた次第です．</p>'+
  '<h3>17時に中庭で写真を撮るには</h3><p>廊下から中庭までは5分．16:55までに出発すれば間に合います．読む時間は自由．行動を選ぶと作中の時計が進みます．</p>'+
  '<h3>AIはどう使う？</h3><p>廊下の「AIと下書きを練る」で，渡す資料と質問を選んでみてください．友達の話や掲示も資料にできます．返ってきた文の根拠と，写真を公開していいかを確かめましょう．</p>'+
- '<p class="note">初日の結末は6通り．翌朝に届く連絡も変わります．AIの返事は用意した例です．実際にSNSへ投稿されることはありません．</p>');
+ '<p class="note">初日の結末は6通り．翌朝に届く連絡も変わります．2日目は展示の招待状づくり，3日目は授業での発表に挑みます．AIの返事は用意した例です．実際にSNSへ投稿されることはありません．</p>');
 }
 function btn(label,fn,cls=''){
  actions.push(fn);
@@ -44,7 +45,7 @@ function album(){
  popup('<h2>春の記録</h2>'+endings.map((n,i)=>'<p>'+(s?.ends.includes(i)?'◇　'+n:'―　未読')+'</p>').join('')+'<p class="note">確かめたこと，撮った写真，投稿後の返事で結末が変わります．</p>');
 }
 function menu(){
- popup('<h2>放課後の記録</h2><p>'+clock(s.time)+(tomorrow()?'　／　校内展示の招待状':'　／　17:00に中庭で撮影')+'</p><p>'+(tomorrow()?'昨日の記録　／　'+endings[s.ending]:s.visited.map(k=>places[k].name).join('　'))+'</p><p class="note">'+(saved?'この端末に自動保存しています．':'保存できません．このタブで遊べます．')+' 外部への投稿や通信はありません．</p>'+rows([['遊び方と今日の目標',()=>{sheet.close();guide()}],['タイトルへ戻る',()=>{sheet.close();home=true;render()}],['この話の記録を消す',()=>{if(confirm('この話の進行と結末の記録を消しますか？')){try{localStorage.removeItem(key)}catch{}s=null;sheet.close();home=true;render()}}]]));
+ popup('<h2>放課後の記録</h2><p>'+clock(s.time)+(thirdDay()?'　／　展示の発表':tomorrow()?'　／　校内展示の招待状':'　／　17:00に中庭で撮影')+'</p><p>'+(thirdDay()?hosts[s.host][1]:tomorrow()?'昨日の記録　／　'+endings[s.ending]:s.visited.map(k=>places[k].name).join('　'))+'</p><p class="note">'+(saved?'この端末に自動保存しています．':'保存できません．このタブで遊べます．')+' 外部への投稿や通信はありません．</p>'+rows([['遊び方と今日の目標',()=>{sheet.close();guide()}],['タイトルへ戻る',()=>{sheet.close();home=true;render()}],['この話の記録を消す',()=>{if(confirm('この話の進行と結末の記録を消しますか？')){try{localStorage.removeItem(key)}catch{}s=null;sheet.close();home=true;render()}}]]));
 }
 function paint(name,mode=''){
  world.className=mode;
@@ -62,7 +63,7 @@ function title(){
 function render(){
  actions=[];
  const content=home?title():scenes[s.page]();
- game.innerHTML=home?content:'<header>'+btn('☰　メニュー',menu)+'<span>4 / '+(tomorrow()?'13':'12')+'　'+clock(s.time)+'</span></header>'+content;
+ game.innerHTML=home?content:'<header>'+btn('☰　メニュー',menu)+'<span>4 / '+(thirdDay()?'14':tomorrow()?'13':'12')+'　'+clock(s.time)+'</span></header>'+content;
  game.focus({preventScroll:true});window.scrollTo(0,0);
 }
 function talk(bg,who,text,items){
@@ -238,12 +239,89 @@ function memory(){
  const reply=unresolved?name+'への返事はまだ書けていない．':s.solo?'レン「次は二人でやろうぜ」':s.missed?name+'「来てくれた子に，ちゃんと説明しよう」':name+'「今日の招待状，一枚もらっていい？ 委員会のノートに貼りたいんだ」';
  return panel('friends','<small>四月十三日　／　二日間の記録</small><h2>'+event+'</h2><p>'+result+'</p><p class="bubble">'+reply+'</p>'+
  '<details><summary>印刷した招待状と連絡を比べる</summary><blockquote>'+phrases().map((p,i)=>p[s.bits[i]]).join('　')+'</blockquote>'+briefCard()+'</details>'+
- (unresolved?btn('朝に戻って返信する',()=>nextDay(),'primary'):'')+
+ btn('4月14日へ　／　明日は自分で発表',beginReport,'primary')+
+ (unresolved?btn('朝に戻って返信する',()=>nextDay(),'row'):'')+
  rows([['朝に戻って別の頼み方を試す',()=>go('desk',{time:490,revised:false})],['昨日の記録に戻る',()=>go('end',{time:1170})],['タイトルに戻る',()=>{home=true;render()}]]));
 }
 function nextDay(){go('morning',{time:475,revised:false})}
 
+// April 14. The student can explain the new data whichever preparation they chose.
+const thirdDay=()=>['report','prep','practice','floorTalk','why','afterTalk','diary'].includes(s?.page);
+const studyModes=['発表の原稿を書いて','答えを言わず，一問ずつ聞いて','自分で考えてから，AIに確かめる'];
+function beginReport(){
+ go('report',{time:485,method:null,attempt:null,firstTry:null,practised:false,reason:null,answer:null});
+}
+function report(){
+ const partner=s.solo?'ren':s.host;
+ const call=s.missed?'昨日は案内が伝わらなくて大変だったね．':s.revised?'昨日，案内を直してよかったね．':'昨日の展示の来場者，集計したよ．';
+ return talk(partner,hosts[partner][0]+'　／　朝の教室',call+'「'+hosts[s.host][1]+'」の報告，今日の授業でお願い！　人数と割合，両方聞かれるよ．練習はAIを使っていいけど，本番は集計表だけだって．',[
+ ['集計表を開く',()=>go('prep',{time:490})]
+ ]);
+}
+function tally(live){
+ const data=live?[[40,24],[20,14]]:[[20,12],[30,15]];
+ return '<table class="tally"><caption>'+ (live?'追加の集計　／　別の2クラス':'練習用の集計')+'</caption><thead><tr><th>クラス</th><th>招待した人</th><th>来た人</th></tr></thead><tbody>'+
+ data.map(([sent,came],i)=>'<tr><th scope="row">'+(live?i+3:i+1)+'組</th><td>'+sent+'人</td><td>'+came+'人</td></tr>').join('')+'</tbody></table>';
+}
+function prep(){
+ return panel('study','<small>発表の準備　／　作中のAI</small><h2>「2組のほうが多い」で伝わる？</h2>'+tally(false)+
+ '<p>来た人数と，招待した人のうち来た割合を比べよう．どう準備する？</p>'+
+ rows(studyModes.map((label,method)=>[label,()=>go('practice',{method,attempt:null})])));
+}
+function tenDots(label,n){
+ return '<div class="ten"><strong>'+label+'</strong><span aria-hidden="true">'+Array.from({length:10},(_,i)=>'<i class="'+(i<n?'filled':'')+'"></i>').join('')+'</span><b>'+n+'人</b></div>';
+}
+function practice(){
+ const sample='来た人数は2組が15人で，1組の12人より多いです．でも，来た割合は1組が12÷20で60％，2組が15÷30で50％．割合は1組のほうが高いです．';
+ const hints=['人数ならそうだね．でも，招待した人数も同じだった？','そう，1組は60％，2組は50％だね．','20人と30人は招待した人数だね．それぞれのうち何人来たかな？'];
+ const tried=s.attempt!=null;
+ const text=s.method===0?'<blockquote>AIの原稿案<br>'+sample+'</blockquote>':s.method===1?'<p class="bubble">AI「20人のうち12人と，30人のうち15人．それぞれ10人あたりにすると？」</p>':'<p>まず，自分の考えを選んでみよう．選んだ後でAIが返事をします．</p>';
+ return panel('study','<small>朝の練習　／　'+studyModes[s.method]+'</small>'+tally(false)+text+
+ (tried?'<p class="bubble" role="status">AI「'+hints[s.attempt]+'」</p>':'')+
+ (s.attempt===1?'<div class="memo">10人あたりの来場者'+tenDots('1組',6)+tenDots('2組',5)+'</div><p>ノートに「来た人数 ÷ 招待した人数」と書き留めた．</p>':(s.method===0&&!tried?'':'<p>来た割合が高いのは？</p>')+
+ rows((s.method===0&&!tried?[['原稿を伏せて，説明の練習をする',()=>go('practice',{method:2})]]:[
+ ['2組．15人も来たから',()=>go('practice',{attempt:0})],
+ ['1組．10人あたり6人で，2組は5人',()=>go('practice',{attempt:1,practised:true})],
+ ['2組．30人に招待状を渡したから',()=>go('practice',{attempt:2})]
+ ])))+
+ btn('集計表だけ持って発表へ',()=>go('floorTalk',{time:550}),'primary')+btn('別の準備を試す',()=>go('prep'),'row'));
+}
+function floorTalk(){
+ return panel('mio','<small>授業中　／　あなたの番</small><h2>別の2クラスの集計が届いた．</h2><p class="bubble">ミオ「今度は3組と4組だって．どっちが多い？」</p>'+
+ tally(true)+'<p>みんなにどう伝える？</p>'+rows([
+ ['人数も割合も3組が上だよ',()=>go('why',{answer:0})],
+ ['人数は4組，割合は3組が上だよ',()=>go('why',{answer:1})],
+ ['人数は3組，割合は4組が上だよ',()=>go('why',{answer:2})]
+ ]));
+}
+function why(){
+ return panel('ren','<small>発表　／　レンからの質問</small><h2>「何をどう比べたの？」</h2>'+tally(true)+
+ '<p>自分の答え　／　'+['人数も割合も3組','人数は4組，割合は3組','人数は3組，割合は4組'][s.answer]+'</p>'+
+ rows(['24人と14人．来た人数の差を見た','3組は24÷40，4組は14÷20で比べた','両方とも，招待した合計60人で割った'].map((label,reason)=>[label,()=>go('afterTalk',{reason,firstTry:s.firstTry??(s.answer===2&&reason===1)})]))+
+ btn('集計を見て答え直す',()=>go('floorTalk'),'row'));
+}
+function afterTalk(){
+ const ok=s.answer===2&&s.reason===1;
+ const tip=s.reason===0?'それなら人数の差はわかるよ．招待した人数が違うとき，割合も同じ順になるかな？':s.reason===2?'60人は両方のクラスを合わせた人数だよね．4組で招待状をもらったのは何人？':'その式なら3組は60％，4組は70％だね．さっき言った順番と合ってる？';
+ return talk('ren','レン　／　発表のあと',ok?'なるほど！　3組のほうが10人多いけど，10人あたりなら3組は6人，4組は7人か．その言い方，俺も使いたい．':tip,
+ ok?[[ '放課後，ノートを開く',()=>go('diary',{time:970})]]:[
+ ['もう一度，集計表を見る',()=>go('floorTalk')],
+ ['レンと一緒に計算する',()=>go('diary',{time:970})]
+ ]);
+}
+function diary(){
+ const ok=s.answer===2&&s.reason===1;
+ const recap=s.firstTry?'新しい集計でも，人数と割合を分けて説明できた．':ok?'レンの質問で見直したら，自分で説明し直せた．':'レンとノートに二つの式を書いた．';
+ const plan=s.practised?'朝に使った「10人あたり」の考え方で，二つの組をもう一度見比べてみよう．':s.method===0?'原稿は1組と2組の話．数字が替わったとき，何を何で割るかも説明できるかな？':'答えを選んだら，「なぜそうなる？」ともう一度聞いてもらおう．';
+ return panel('friends','<small>四月十四日　／　三日間の記録</small><h2>数字が替わっても</h2><p>'+recap+'</p>'+
+ '<div class="memo">10人あたりの来場者'+tenDots('3組',6)+tenDots('4組',7)+'<p>3組　24 ÷ 40 ＝ 60％<br>4組　14 ÷ 20 ＝ 70％</p><p>来た人数は3組，来た割合は4組が上．</p></div><p>'+plan+'</p>'+
+ '<blockquote>次にAIに頼むなら<br>「数字を変えて一問出して．私が理由まで答えるのを待って，説明の足りないところを質問して」</blockquote>'+
+ btn('朝に戻って別の練習を試す',beginReport,'primary')+
+ rows([['展示の記録へ',()=>go('memory',{time:970})],['初日を遊び直す',()=>start()],['タイトルに戻る',()=>{home=true;render()}]]));
+}
+
 const scenes={
+ report,prep,practice,floorTalk,why,afterTalk,diary,
  morning,answer,desk,proofread,noon,memory,
  wish:()=>talk('title','四月　／　高校生活のはじまり','この春，いちばん楽しみなのは？',goals.map((label,wish)=>[label,()=>go('opening',{wish})])),
  preview:()=>panel('window','<small>新歓SNS　／　投稿前の確認</small><h2>この内容で投稿する？</h2>'+
