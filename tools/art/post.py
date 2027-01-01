@@ -1,4 +1,4 @@
-import OpenEXR,numpy as np,sys
+import OpenEXR,numpy as np,sys,os
 from scipy.ndimage import gaussian_filter as G, uniform_filter as U
 from PIL import Image
 def load(p):
@@ -27,7 +27,7 @@ def kuwahara(im,r=3):
         for dx in(-h,h): outs.append(np.roll(m,(dy,dx),(0,1))); vs.append(np.roll(var,(dy,dx),(0,1)))
     i=np.argmin(np.stack(vs),0); o=np.stack(outs); return np.take_along_axis(o,i[None,...,None],0)[0]
 def post(name,exp=1.0,sat=1.15,line=.35,bloom=.25,paint=.65,gamma=1.0,tint_s=(1,1,1),tint_h=(1,1,1),shade=None,size=None,lift=0,contrast=1.0):
-    c,n,z,ix=load(f'/root/art/out/{name}.exr'); H,W=z.shape; c=np.nan_to_num(c)*exp; k=W/1920
+    c,n,z,ix=load(os.path.abspath(f'out/{name}.exr')); H,W=z.shape; c=np.nan_to_num(c)*exp; k=W/1920
     # bloom in linear
     hi=np.clip(c-.9,0,3); b=sum(G(hi,(s*k,s*k,0)) for s in(6,24,70))/3; c=c+bloom*b*2
     # soft shoulder

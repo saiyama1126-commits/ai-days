@@ -8,7 +8,7 @@ def put(im,who,ex,ex_,ey,s,carry=True,tilt=None,flip=None):
     im.paste(a,(int(ex_-OX*s),int(ey-OY*s)),a)
 def grade(im,warm=.5):
     a=np.asarray(im).astype(np.float32)/255; h,w=a.shape[:2]; yy,xx=np.mgrid[0:h,0:w]; d=np.clip(1-np.hypot(xx/w-.42,yy/h-.12)/.95,0,1)[...,None]
-    a=a*np.array([1.04,.985,.90])+.02; g=np.array([1,.78,.42]); a=1-(1-a.clip(0,1))*(1-g*d*.30*warm*2); v=1-.22*np.clip(np.hypot(xx/w-.5,yy/h-.5)-.35,0,1)[...,None]*2; return Image.fromarray(((a*v).clip(0,1)*255).astype(np.uint8))
+    a=a*np.array([1.03,.985,.935])+.02; g=np.array([1,.78,.42]); a=1-(1-a.clip(0,1))*(1-g*d*.30*warm*2); v=1-.22*np.clip(np.hypot(xx/w-.5,yy/h-.5)-.35,0,1)[...,None]*2; return Image.fromarray(((a*v).clip(0,1)*255).astype(np.uint8))
 def save(im,n): im.save(f'fin/photo/{n}.webp',quality=86,method=6)
 def hand(im):
     """主人公の手（ピースサイン）だけが手前に写る"""

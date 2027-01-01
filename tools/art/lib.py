@@ -170,7 +170,7 @@ def render(name,w=1920,samples=96,bounces=8):
     v=s.view_layers[0]; v.use_pass_normal=True; v.use_pass_z=True; v.use_pass_material_index=True
     im=s.render.image_settings
     if hasattr(im,'media_type'): im.media_type='MULTI_LAYER_IMAGE'
-    im.file_format='OPEN_EXR_MULTILAYER'; im.color_depth='32'; s.render.filepath=f'/root/art/out/{name}.exr'; t=time.time(); bpy.ops.render.render(write_still=True); print(name,'render',round(time.time()-t),'s')
+    im.file_format='OPEN_EXR_MULTILAYER'; im.color_depth='32'; s.render.filepath=os.path.abspath(f'out/{name}.exr'); t=time.time(); bpy.ops.render.render(write_still=True); print(name,'render',round(time.time()-t),'s')
 # distant school
 def school(ox,oy,oz,s,rot=0,lit=0):
     sw=mat('#f3f1ec',.8,.2,.03) if not lit else mat('#8d86a8',.8,.2,.03); gl=mat('#7f9fc0',.2,.6,.1) if not lit else mat('#ffd58c',emit=1.6)
