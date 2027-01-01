@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const root = new URL('..', import.meta.url).pathname, out = process.argv[2] || root + 'AI_DAYS_4月編.html';
-let html = fs.readFileSync(root + 'index.html', 'utf8');
+let html = fs.readFileSync(root + 'classroom.html', 'utf8');
 const map = {}; for (const d of ['bg', 'chara', 'photo']) for (const f of fs.readdirSync(root + 'assets/' + d)) if (f.endsWith('.webp')) map[d + '/' + path.basename(f, '.webp')] = 'data:image/webp;base64,' + fs.readFileSync(`${root}assets/${d}/${f}`).toString('base64');
 html = html.replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, f) => '<style>\n' + fs.readFileSync(root + f, 'utf8') + '</style>');
 html = html.replace('<script src="js/data/art.js">', () => '<script>window.AIDAYS_ASSETS=' + JSON.stringify(map) + '</script>\n<script src="js/data/art.js">');
