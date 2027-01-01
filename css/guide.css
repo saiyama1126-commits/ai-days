@@ -42,7 +42,7 @@
 
 /* 寄り道 */
 .spots.places{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;align-items:stretch}.spot{background:rgba(250,248,242,.96);color:var(--ink);border:2px solid transparent;border-radius:1rem;padding:.8rem .9rem;display:flex;gap:.7rem;align-items:center;text-align:left;line-height:1.45;transition:transform .15s}.spot:hover,.spot:focus-visible{border-color:var(--cta);transform:translateY(-4px)}
-.spot .body{display:grid;gap:.15rem;flex:1;font-size:.92rem}.spot b{font-size:1.12rem;display:flex;flex-wrap:wrap;gap:0 .5rem;align-items:baseline}.spot b small{font-weight:600}.spot.finish{background:var(--cta)}
+.spot .body{word-break:auto-phrase;line-break:strict;display:grid;gap:.15rem;flex:1;font-size:.92rem}.spot b{font-size:1.12rem;display:flex;flex-wrap:wrap;gap:0 .5rem;align-items:baseline}.spot b small{font-weight:600}.spot.finish{background:var(--cta)}
 .verdict{font-size:.82rem;font-weight:600;border-radius:.4rem;padding:.1rem .5rem;width:fit-content}.v1{background:#dcebdc;color:#23492c}.v2{background:#fbe9c0;color:#5d4106}.v3{background:#f6dcd8;color:#7a2530}
 
 /* 文づくり */
