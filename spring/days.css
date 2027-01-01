@@ -107,3 +107,9 @@ header{font-size:15px}
 .route{white-space:pre-line;line-height:1.55;color:#446177;font-size:14px;padding:9px 13px}
 .route::first-line{font-size:16px;font-weight:600;color:var(--ink)}
 #promptNote{color:#873e24}
+.memo{background:#eaf0ef;border-left:3px solid #597b77;padding:12px 16px;margin:12px 0;font-size:15px}
+.memo p{margin:4px 0}
+.invitation{display:grid;gap:8px;background:#fffdf7;border:1px solid #dfd8c7;padding:14px;margin:14px 0;box-shadow:0 5px 14px #3943320c}
+.phrase{text-align:center;font:600 17px/1.6 var(--serif);background:#f8f0dd;border-radius:6px;padding:8px}
+.phrase:after{content:' ⇄';color:#775d39}
+.phrase:hover,.phrase:focus-visible{background:#ffe4b5}

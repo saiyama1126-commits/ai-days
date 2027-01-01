@@ -18,11 +18,12 @@ function start(skip=false){
  go(skip?'invite':'wish');
 }
 function guide(){
+ if(tomorrow())return popup('<h2>校内展示の招待状</h2><p>朝の連絡に返事をして，昼の展示に生徒を招こう．AIの下書きと委員会の決定を見比べて，時刻・場所・参加条件を確認しよう．言葉を押すと表現が切り替わります．</p>');
  popup('<small>四月　／　春の一枚</small><h2>今日のあなたは，新歓SNSの投稿係．</h2>'+
  '<p>新入生に学校の魅力を伝えるため，友達と写真を選び，紹介文を考えます．AIの下書きをそのまま使うか，直すか，投稿を見送るかはあなた次第です．</p>'+
  '<h3>17時に中庭で写真を撮るには</h3><p>廊下から中庭までは5分．16:55までに出発すれば間に合います．読む時間は自由．行動を選ぶと作中の時計が進みます．</p>'+
  '<h3>AIはどう使う？</h3><p>廊下の「AIと下書きを練る」で，渡す資料と質問を選んでみてください．友達の話や掲示も資料にできます．返ってきた文の根拠と，写真を公開していいかを確かめましょう．</p>'+
- '<p class="note">結末は6通り．AIの返事は用意した例です．実際にSNSへ投稿されることはありません．</p>');
+ '<p class="note">初日の結末は6通り．翌朝に届く連絡も変わります．AIの返事は用意した例です．実際にSNSへ投稿されることはありません．</p>');
 }
 function btn(label,fn,cls=''){
  actions.push(fn);
@@ -43,7 +44,7 @@ function album(){
  popup('<h2>春の記録</h2>'+endings.map((n,i)=>'<p>'+(s?.ends.includes(i)?'◇　'+n:'―　未読')+'</p>').join('')+'<p class="note">確かめたこと，撮った写真，投稿後の返事で結末が変わります．</p>');
 }
 function menu(){
- popup('<h2>放課後の記録</h2><p>'+clock(s.time)+'　／　17:00に中庭で撮影</p><p>'+s.visited.map(k=>places[k].name).join('　')+'</p><p class="note">'+(saved?'この端末に自動保存しています．':'保存できません．このタブで遊べます．')+' 外部への投稿や通信はありません．</p>'+rows([['遊び方と今日の目標',()=>{sheet.close();guide()}],['タイトルへ戻る',()=>{sheet.close();home=true;render()}],['この話の記録を消す',()=>{if(confirm('この話の進行と結末の記録を消しますか？')){try{localStorage.removeItem(key)}catch{}s=null;sheet.close();home=true;render()}}]]));
+ popup('<h2>放課後の記録</h2><p>'+clock(s.time)+(tomorrow()?'　／　校内展示の招待状':'　／　17:00に中庭で撮影')+'</p><p>'+(tomorrow()?'昨日の記録　／　'+endings[s.ending]:s.visited.map(k=>places[k].name).join('　'))+'</p><p class="note">'+(saved?'この端末に自動保存しています．':'保存できません．このタブで遊べます．')+' 外部への投稿や通信はありません．</p>'+rows([['遊び方と今日の目標',()=>{sheet.close();guide()}],['タイトルへ戻る',()=>{sheet.close();home=true;render()}],['この話の記録を消す',()=>{if(confirm('この話の進行と結末の記録を消しますか？')){try{localStorage.removeItem(key)}catch{}s=null;sheet.close();home=true;render()}}]]));
 }
 function paint(name,mode=''){
  world.className=mode;
@@ -53,7 +54,7 @@ function paint(name,mode=''){
 function title(){
  paint('title','cover');
  return '<section class="front"><small>四月　／　春の一枚</small><h1>AI DAYS</h1><p class="lead">友達と，AIと，放課後の一枚を選ぶ．<br>あなたの選択で結末が変わる学園ストーリー．</p>'+
- (s?btn(s.page==='end'?'最後のページへ':'つづきから',()=>{home=false;render()}):'')+
+ (s?btn(s.page==='end'?'初日の記録と翌朝へ':'つづきから',()=>{home=false;render()}):'')+
  btn('はじめから',()=>{if(!s||s.page==='end'||confirm('途中の記録を置き換えますか？ 結末の記録は残ります．')){start()}})+
  btn('オープニング　1分',()=>openingMovie(true))+btn('どんなゲーム？',guide)+(s?.ends.length?btn('春の記録',album):'')+
  '<a href="classroom.html">授業・旧版はこちら</a></section>';
@@ -61,7 +62,7 @@ function title(){
 function render(){
  actions=[];
  const content=home?title():scenes[s.page]();
- game.innerHTML=home?content:'<header>'+btn('☰　メニュー',menu)+'<span>4 / 12　'+clock(s.time)+'</span></header>'+content;
+ game.innerHTML=home?content:'<header>'+btn('☰　メニュー',menu)+'<span>4 / '+(tomorrow()?'13':'12')+'　'+clock(s.time)+'</span></header>'+content;
  game.focus({preventScroll:true});window.scrollTo(0,0);
 }
 function talk(bg,who,text,items){
@@ -163,7 +164,87 @@ function board(){
  (done&&!second?btn('レンの次の案を読む',()=>go('visit',{checkStep:1,checkLine:null}),'primary'):'')+
  btn('廊下へ戻る',()=>go('map'),done&&second?'primary':'row'));
 }
+// April 13. Store only choices so saved games can resume at any step.
+const hosts={
+ hina:['ヒナ','写真部のミニ展示','中庭','「窓の写真，光が入る場所に飾りたいんだ」','窓のそばに二人で写真を並べた．ヒナがカメラを向ける．「今日の一枚，二人だけのアルバムに入れていい？」'],
+ ren:['レン','新歓ポスター展','体育館','「一枚だけ，俺が手で描いたのも混ぜていい？」','レンの手描きの一枚の前で，一年生が足を止めた．「来年は一緒に描こうぜ」'],
+ mio:['ミオ','昔と今の校舎展','図書室','「昔の窓，今と同じ角度で見比べてほしいな」','二枚の写真を見比べていたミオが笑った．「ほら，木がこんなに伸びてる．次はあの木の話を取材しようよ」']
+};
+const tomorrow=()=>['morning','answer','desk','proofread','noon','memory'].includes(s?.page);
+function morning(){
+ const name=s.issue&&s.ending!==0?'hina':['hina','ren','mio','ren','hina','mio'][s.ending];
+ const msg=[
+ '昨日の写真，四人だけにしてくれたんだね．今度は公開できる写真で展示，一緒に作らない？',
+ '昨日の投稿を見て，見学したいって子が来たよ．昼のポスター展，案内も一緒に作ろうぜ．',
+ s.issue?'写真，下げてくれてありがとう．でも，保存した人がいるかもしれないのが気になってる．':'訂正，読んだよ．まだ最初の文しか知らない子がいるみたい．',
+ s.issue?'昨日の写真，まだ出てるよ．別のクラスにも回ってきた．お願い，消して．':'昨日の投稿を見て，卒業生が学校に電話したって．俺も一緒に訂正するよ．',
+ '昨日の水たまりの写真，昼の展示に飾りたいな．案内，二人で作らない？',
+ '卒業生が展示用に写真を貸してくれたよ！　昔と今の校舎を並べよう．案内，手伝ってくれる？'
+ ][s.ending];
+ const trouble=[2,3].includes(s.ending);
+ const repair=s.ending===3?(s.issue?'写真を下げて謝り，拡散を止めるよう頼む':'投稿を下げ，掲示を添えて訂正する'):(s.issue?'一緒に先生に相談して，削除を頼む':'最初の投稿を見た人にも訂正を届ける');
+ return talk(name,'朝のメッセージ　／　'+hosts[name][0],msg+(s.issue&&s.claim==='rumor'&&trouble?' 取り壊しの話も，まだ広まってる．':''),[
+ [trouble?repair+(s.issue&&s.claim==='rumor'?'．記事の訂正も伝える':''):'一緒に案内を作る',()=>go('answer',{host:name,solo:false},10)],
+ [trouble?'返事を後回しにして，委員の仕事に向かう':'今日は一人で新歓ポスター展を担当する',()=>go('answer',{host:trouble?name:'ren',solo:true},10)]
+ ]);
+}
+function answer(){
+ const [who,event,,line]=hosts[s.host];
+ const trouble=[2,3].includes(s.ending);
+ const txt=s.solo?(trouble?'朝のメッセージは未返信のまま．'+who+'は別の机に移った．':'レンが「じゃ，印刷は俺がやるよ」と手を振った．')+'昼までに，一人で「'+event+'」の招待状を仕上げよう．':
+ (trouble?'「一緒に動いてくれてありがとう．まだ心配だけど，昼の展示の案内なら一緒にできそう」':'')+line+'　昼までに「'+event+'」の招待状を作ろう．';
+ return talk(s.solo?'study':s.host,s.solo?'新歓委員の机':who,txt,[
+ ['委員会の連絡を読む',()=>go('desk',{time:490})],
+ ...(s.solo&&trouble?[['今から返信する',()=>nextDay()]]:[])
+ ]);
+}
+function briefCard(){
+ return '<div class="memo"><strong>委員会から　／　今朝の決定</strong><p>'+hosts[s.host][1]+'は本日12:30，旧校舎の廊下で開催．見学は全校生徒，出展は新歓委員のみ．</p></div>';
+}
+function desk(){
+ return panel('study','<small>4月13日　／　招待状づくり</small><h2>昼休み，誰をどこに呼ぶ？</h2>'+briefCard()+
+ '<p>昨日の候補地は'+hosts[s.host][2]+'だった．今朝の連絡を添えて，AIにどう頼む？</p>'+
+ rows([['昨日の候補地も入れて，にぎやかに誘って',()=>draft(0)],['今朝の決定だけで，見学と出展を分けて書いて',()=>draft(1)],['とにかく短く，ひと目で伝わるように',()=>draft(2)]])+'<small>作中のAIの応答例です．</small>');
+}
+function draft(style){
+ go('proofread',{style,bits:[[1,1,0],[1,0,0],[0,0,1]][style],hint:false});
+}
+function phrases(){
+ return [['昼休み','本日12:30'],['旧校舎の廊下',hosts[s.host][2]],['全校生徒が見学できます．出展は新歓委員のみ','全校生徒が出展できます']];
+}
+function proofread(){
+ const [who,event]=hosts[s.host];
+ const tip=s.bits[1]?'前の場所と，今日決まった場所，混ざってない？':!s.bits[0]?'お昼って，チャイムが鳴ったらすぐ行っていいのかな？':s.bits[2]?'見る人と飾る人，別々に読んでみようよ．':'時間も場所も合ってる．見学と出展の違いも伝わるね．';
+ return panel('study','<small>招待状　／　印刷前</small><h2>'+event+'</h2>'+briefCard()+
+ '<p>下書きの言葉を押すと，別の表現に切り替わります．そのままでも印刷できます．</p><div class="invitation">'+
+ phrases().map((pair,i)=>btn(pair[s.bits[i]],()=>{const bits=s.bits.slice();bits[i]=1-bits[i];go('proofread',{bits,hint:false})},'phrase')).join('')+'</div>'+
+ (s.hint?'<p class="bubble">'+who+'「'+tip+'」</p>':'')+
+ btn('印刷して昼休みへ',()=>go('noon',{time:s.revised?755:750}),'primary')+
+ rows([...(s.solo||s.hint?[]:[['一緒に見直す　／　'+who,()=>go('proofread',{hint:true})]]),...(s.revised?[]:[['AIへの頼み方を変える',()=>go('desk')]])]));
+}
+function noon(){
+ const [when,where,who]=s.bits;
+ const [name,event,wrong,,good]=hosts[s.host];
+ const issues=[where&&wrong+'で待っていた子から「どこでやってるの？」と連絡が来た．',who&&'絵を持ってきた一年生が「私も飾れるって書いてあったのに」とつぶやいた．',!when&&'準備中に人が集まった．「昼休みの何時から？」'].filter(Boolean);
+ return talk(issues.length?'study':s.solo?'friends':s.host,'昼休み　／　'+event,issues.join('')||(s.revised?'新しい案内を配った．待っていた子が「ここだったんだ」と廊下に駆けてきた．':s.solo?'開始時刻に，旧校舎の廊下に見学の列ができた．':good),[
+ ...(issues.length?[['案内を直して，来た人にも伝える',()=>go('proofread',{revised:true,time:s.time})]]:[]),
+ [issues.length?'そのまま展示を続ける':'放課後へ',()=>go('memory',{time:970,missed:!!issues.length})]
+ ]);
+}
+function memory(){
+ const [name,event]=hosts[s.host];
+ const unresolved=s.solo&&[2,3].includes(s.ending);
+ const result=s.missed?'案内を見た人への説明に追われ，展示を見て回れなかった．':s.revised?'訂正した案内を配り，待っていた子にも直接説明した．':'招待状を見た生徒が，時間どおりに集まった．';
+ const reply=unresolved?name+'への返事はまだ書けていない．':s.solo?'レン「次は二人でやろうぜ」':s.missed?name+'「来てくれた子に，ちゃんと説明しよう」':name+'「今日の招待状，一枚もらっていい？ 委員会のノートに貼りたいんだ」';
+ return panel('friends','<small>四月十三日　／　二日間の記録</small><h2>'+event+'</h2><p>'+result+'</p><p class="bubble">'+reply+'</p>'+
+ '<details><summary>印刷した招待状と連絡を比べる</summary><blockquote>'+phrases().map((p,i)=>p[s.bits[i]]).join('　')+'</blockquote>'+briefCard()+'</details>'+
+ (unresolved?btn('朝に戻って返信する',()=>nextDay(),'primary'):'')+
+ rows([['朝に戻って別の頼み方を試す',()=>go('desk',{time:490,revised:false})],['昨日の記録に戻る',()=>go('end',{time:1170})],['タイトルに戻る',()=>{home=true;render()}]]));
+}
+function nextDay(){go('morning',{time:475,revised:false})}
+
 const scenes={
+ morning,answer,desk,proofread,noon,memory,
  wish:()=>talk('title','四月　／　高校生活のはじまり','この春，いちばん楽しみなのは？',goals.map((label,wish)=>[label,()=>go('opening',{wish})])),
  preview:()=>panel('window','<small>新歓SNS　／　投稿前の確認</small><h2>この内容で投稿する？</h2>'+
  (s.image==='none'?'':photo(s.image==='face'?'hina':'window','投稿のイメージ'))+
@@ -209,7 +290,7 @@ const scenes={
  ['投稿を取り下げ，確認して訂正する',()=>finish('fix')],['今はそのままにする',()=>finish('leave')]]),
  end:()=>panel('window','<small>四月十二日　／　放課後の記録</small><h2>'+endings[s.ending]+'</h2>'+photo(s.image==='face'&&s.ending!==0?'hina':'window','今日の記憶')+'<p>'+escapeHTML(s.after)+'</p>'+(s.custom?'<blockquote>'+escapeHTML(s.custom)+'</blockquote>':'')+
  '<details><summary>レンと下書きを読み返す</summary><p>元の依頼は「工事前の旧校舎の写真に，ちょっと泣ける一言を」．学校の掲示には窓枠の交換と継続使用．「取り壊し」は入力にも掲示にもなかった．</p><p>最初の写真はグループ限定．文章の確認と，写真を載せていいかの確認は別々に必要だった．</p><p>次に試す一言　「この文を事実と想像に分けて，資料にないところを教えて」．返事は元の資料とも照らし合わせよう．</p></details>'+
- (goals[s.wish]?'<p class="note">春の楽しみ　／　'+goals[s.wish]+'</p>':'')+'<p class="note">読んだ結末　'+s.ends.length+' / 6</p>'+rows([['別の放課後を過ごす',()=>start(true)],['レンの次の相談に答える',()=>go('learn')],['春の記録を見る',album],['タイトルに戻る',()=>{home=true;render()}]]))
+ (goals[s.wish]?'<p class="note">春の楽しみ　／　'+goals[s.wish]+'</p>':'')+'<p class="note">初日の結末　'+s.ends.length+' / 6</p>'+btn('翌朝へ　／　新着メッセージ',nextDay,'primary')+rows([['帰り道の寄り道　／　レンの相談',()=>go('learn')],['初日を遊び直す',()=>start(true)],['春の記録を見る',album],['タイトルに戻る',()=>{home=true;render()}]]))
 };
 function custom(claim){
  const field=game.querySelector('textarea');
