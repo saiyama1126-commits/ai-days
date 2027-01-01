@@ -104,3 +104,6 @@ header{font-size:15px}
 .bulletin .unsure{color:#476170;border-top:1px dashed #82939b}
 .bulletin .evidence:is(:hover,:focus-visible){background:#edf3f4}
 .bulletin .evidence.marked{background:#ffedb6;box-shadow:inset 3px 0 #a7782b}
+.route{white-space:pre-line;line-height:1.55;color:#446177;font-size:14px;padding:9px 13px}
+.route::first-line{font-size:16px;font-weight:600;color:var(--ink)}
+#promptNote{color:#873e24}

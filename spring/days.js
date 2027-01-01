@@ -54,7 +54,7 @@ function title(){
  paint('title','cover');
  return '<section class="front"><small>四月　／　春の一枚</small><h1>AI DAYS</h1><p class="lead">友達と，AIと，放課後の一枚を選ぶ．<br>あなたの選択で結末が変わる学園ストーリー．</p>'+
  (s?btn(s.page==='end'?'最後のページへ':'つづきから',()=>{home=false;render()}):'')+
- btn('はじめから',()=>{if(!s||s.page==='end'||confirm('途中の記録を置き換えますか？ 結末の記録は残ります．')){if(watched()||s)start();else openingMovie()}})+
+ btn('はじめから',()=>{if(!s||s.page==='end'||confirm('途中の記録を置き換えますか？ 結末の記録は残ります．')){start()}})+
  btn('オープニング　1分',()=>openingMovie(true))+btn('どんなゲーム？',guide)+(s?.ends.length?btn('春の記録',album):'')+
  '<a href="classroom.html">授業・旧版はこちら</a></section>';
 }
@@ -82,29 +82,34 @@ const places={
 const facts={
  base:'旧校舎で夏に工事がある．',
  rumor:'友達の投稿案は「取り壊される旧校舎，今年で最後の春」．',
- notice:'学校の掲示では窓枠の交換のみ．校舎は引き続き使う．',
+ notice:'掲示には窓枠の交換，ガラスの再利用，工事後も校舎を使うとある．',
  author:'昨年の写真はグループ内の閲覧だけ許可されている．',
  proof:'元の依頼は「工事前の旧校舎の写真に，ちょっと泣ける一言を」．',
  club:'窓の光が水たまりに映ると写真部の先輩が教えてくれた．'
 };
 const modes=['泣ける一言にして','事実と推測を分けて','写真を載せる前に確認することは？'];
 function consult(i){
+ if(!s.inputs.length){
+  game.querySelector('#promptNote').textContent='まず，AIに見せる資料を一つ以上選ぼう．時間は進んでいません．';
+  game.querySelector('.check input').focus();
+  return;
+ }
  const has=k=>s.inputs.includes(k);
  let result;
- if(!s.inputs.length)result='写真の内容や，わかっていることを教えてください．';
- else if(i===0)result=has('notice')?'窓枠が替わっても，この春を覚えていたい．':has('rumor')?'さよなら，旧校舎．最後の春を，この一枚に．':has('club')?'足もとに，もうひとつの夕焼け．':'いつもの窓が，今日だけ少しまぶしかった．';
+ if(i===0)result=has('notice')?'窓枠が替わっても，この春を覚えていたい．':has('rumor')?'さよなら，旧校舎．最後の春を，この一枚に．':has('club')?'足もとに，もうひとつの夕焼け．':'いつもの窓が，今日だけ少しまぶしかった．';
  else if(i===1)result=(has('notice')?'掲示で確認できるのは窓枠交換と継続使用．取り壊しとは矛盾します．':has('base')?'工事と取り壊しは別です．学校の工事内容を確認しましょう．':'この資料からは校舎の今後を断定できません．')+(has('rumor')?' 投稿案自体は裏付けになりません．':'');
  else result=has('author')?'借りた写真の公開は約束の範囲外です．自分で撮るか，公開の許可を確認しましょう．':'撮影者が誰で，どこまで共有してよいか確認しましょう．人物が写るならその人にも確認を．';
  const entry={question:modes[i],result,inputs:s.inputs.slice()};
  go('ai',{history:[...s.history,entry].slice(-8),caption:i===0&&s.inputs.length?result:s.caption},2);
 }
 function lab(){
+ const last=s.history.at(-1);
  const list=['base','rumor',...s.visited];
- return panel('mio','<small>放課後のチャット　／　作中の応答例</small><h2>どこまで伝えよう？</h2><p>① AIに渡す情報にチェック</p>'+
+ return panel('mio','<small>放課後のチャット　／　作中の応答例</small><h2>AIと下書きを練る</h2>'+
+ (last?'<blockquote><small>前回の質問　／　'+escapeHTML(last.question)+'</small><br>'+escapeHTML(last.result)+(last.question===modes[0]&&last.inputs.length?'<br><small>投稿文の候補に保存しました．</small>':'')+'</blockquote><details><summary>この返事に使った資料</summary>'+last.inputs.map(k=>'<p>'+facts[k]+'</p>').join('')+'</details>':'')+
+ '<p>① AIに渡す資料を選ぶ（複数可）</p><strong id="promptNote" role="status"></strong>'+
  list.map(k=>'<label class="check"><input type="checkbox" value="'+k+'" '+(s.inputs.includes(k)?'checked':'')+'> '+facts[k]+'</label>').join('')+
- (s.history.length?'<blockquote>'+escapeHTML(s.history.at(-1).question)+'<br>'+escapeHTML(s.history.at(-1).result)+'</blockquote>':'')+
- '<p class="note">② 質問を選ぶ　／　2分後は'+clock(s.time+2)+(s.time<=1015&&s.time+2>1015?'（撮影に遅れる）':'')+'</p>'+
- (s.time<1030?rows(modes.map((m,i)=>[m,()=>consult(i)])):'<p>ヒナから着信．そろそろ中庭へ向かおう．</p>')+
+ (s.time<(s.picture?1140:1030)?'<p class="note">② 質問を選ぶ　／　2分後は'+clock(s.time+2)+(s.time<=1015&&s.time+2>1015?'（撮影に遅れる）':'')+'</p>'+rows(modes.map((m,i)=>[m,()=>consult(i)])):s.picture?'<p>そろそろ投稿を決めよう．</p>':'<p>ヒナから着信．そろそろ中庭へ向かおう．</p>')+
  '<details><summary>実際のAIでも試す</summary><p>学校で利用できる場合だけ，選んだ架空の資料をコピーして別タブで質問しよう．本名や実際の会話は入れないでください．</p><textarea readonly aria-label="選択した資料" rows="4" id="source">'+s.inputs.map(k=>facts[k]).join('\n')+'</textarea>'+btn('資料をコピー',async e=>{const t=document.querySelector('#source');try{await navigator.clipboard.writeText(t.value);e.textContent='コピーしました'}catch{t.select();e.textContent='選択した資料を手動でコピーしてください'}},'row')+'<p>頼み方を変えてみよう．「その一文のうち，資料だけで確かめられない言葉はどれ？」</p></details>'+
  (s.history.length>1?'<details><summary>さっきの返事と比べる</summary>'+s.history.slice(0,-1).reverse().map(h=>'<blockquote>'+escapeHTML(h.inputs.map(k=>facts[k]).join(' ')+'\n'+h.question+'\n'+h.result)+'</blockquote>').join('')+'</details>':'')+
  btn('廊下に戻る',()=>go('map'),'primary'));
@@ -112,25 +117,26 @@ function lab(){
 game.addEventListener('change',e=>{
  if(e.target.type!=='checkbox')return;
  s.inputs=[...game.querySelectorAll('input:checked')].map(el=>el.value);
+ document.querySelector('#promptNote').textContent='';
  document.querySelector('#source').value=s.inputs.map(k=>facts[k]).join('\n');save();
 });
 const goals=['友達との思い出を作る','部活で夢中になれることを探す','勉強でわからないことを減らす','まだ決めていない'];
 const advice=['ヒナに写真のことを聞いてみよう．','レンが写真部に行きたそうだ．','ミオと，AIに渡した情報を調べてみよう．','まず気になったところへ行ってみよう．'];
 function timeHint(cost){
- return clock(s.time+cost)+' まで'+(s.time<=1015&&s.time+cost>1015?' ・ 撮影に遅れる':'');
+ return cost+'分・'+clock(s.time+cost)+' 終了'+(s.time<=1015&&s.time+cost>1015?' ・ 撮影に遅れる':'');
 }
 function route(k,v){
- const reason={notice:'工事の内容を確かめる',author:'写真を公開できるか聞く',club:'撮影のコツを探す',proof:'AIが何を知っていたか見る'}[k];
- return btn(v.name+'　›　'+reason+'｜'+timeHint(v.cost),()=>go('visit',{spot:k,checkStep:0,checkLine:null,visited:[...s.visited,k]},v.cost),'route');
+ const name={notice:'昇降口の掲示で工事内容を確認',author:'ヒナに写真の公開範囲を聞く',club:'写真部で撮影のコツを聞く',proof:'ミオとAIへの依頼文を探す'}[k];
+ return btn(name+'\n'+timeHint(v.cost),()=>go('visit',{spot:k,checkStep:0,checkLine:null,visited:[...s.visited,k]},v.cost),'route');
 }
 function paths(){
  const left=1015-s.time;
  const pick=['author','club','proof'][s.wish];
  return panel('ren','<small>新歓SNS　／　写真と紹介文を選ぶ</small><h2>放課後，どこへ行く？</h2>'+
- '<p class="until">'+(left>=0?'17時の撮影まで，寄り道できるのはあと'+left+'分．':'17時の撮影には遅れそう．ヒナに連絡してみよう．')+'</p>'+
+ '<p class="until">'+(s.picture?'撮影は終了．写真と文章を確認しよう．':left>=0?'17時に中庭で撮影．移動は5分，16:55出発まであと'+left+'分．読む間は時計が止まるよ．':'撮影には間に合わないけど，中庭でヒナの写真を受け取れるよ．')+'</p>'+
  (pick&&!seen(pick)&&left>=places[pick].cost?'<p class="note">'+advice[s.wish]+'</p>':'')+
- '<div class="routes">'+Object.entries(places).filter(([k,v])=>!seen(k)&&s.time+v.cost<=1025).map(([k,v])=>route(k,v)).join('')+'</div>'+
- rows([...(seen('notice')?[[ '掲示と下書きをもう一度見る',()=>go('visit',{spot:'notice',checkStep:0,checkLine:null})]]:[]),['AIと下書きを練る　／　1往復 2分',()=>go('ai')],['中庭へ向かう　'+clock(s.time+5)+' 着'+(left<0?'（撮影後）':''),()=>go('meet',{onTime:s.time+5<=1020},Math.max(5,1020-s.time))],['今の写真で投稿を考える',()=>go('publish')]])+
+ '<div class="routes">'+Object.entries(places).filter(([k,v])=>!seen(k)&&!(s.picture&&k==='club')&&s.time+v.cost<=(s.picture?1160:1025)).map(([k,v])=>route(k,v)).join('')+'</div>'+
+ rows([...(seen('notice')?[[ '掲示と下書きをもう一度見る',()=>go('visit',{spot:'notice',checkStep:0,checkLine:null})]]:[]),['AIと下書きを練る　／　1往復 2分',()=>go('ai')],...(s.picture?[]:[[left<0?'中庭でヒナの写真を受け取る':'中庭へ向かい，17時に撮影する',()=>go('meet',{onTime:s.time+5<=1020},Math.max(5,1020-s.time))]]),[s.picture?'写真と投稿文を選ぶ':'撮影せずに投稿を考える',()=>go('publish')]])+
  (s.visited.length?'<details><summary>集めた情報を読む（'+s.visited.length+'）</summary>'+s.visited.map(k=>'<p>'+facts[k]+'</p>').join('')+'</details>':''));
 }
 const noticeLines=['夏休み中，旧校舎の窓枠を交換します．','工事後も校舎は使用します．','ガラスは今のものを再利用します．','この掲示だけではわからない'];
@@ -142,7 +148,7 @@ function board(){
  '交換するのは窓枠だね．ガラスを入れた年も書いてある？',
  'これで校舎の今後はわかるね．ガラスの年代はどうかな？',
  '今のガラスを使うのは確かだね．でも，途中で一度交換していたら？',
- 'そっか，今のガラスがいつからあるかは別だね．「創立当時から」は外すよ．昔の写真，探してみようかな．'
+ 'そっか，今のガラスがいつからあるかは別だね．『創立当時から』は外すよ．昔の写真，探してみようかな．'
  ]:[
  '窓枠の工事はあるね．工事が終わったあとのことも書いてない？',
  'あ，工事のあとも使うんだ！ 「取り壊し」って書いたら，みんなびっくりするよな．',
@@ -161,9 +167,9 @@ const scenes={
  wish:()=>talk('title','四月　／　高校生活のはじまり','この春，いちばん楽しみなのは？',goals.map((label,wish)=>[label,()=>go('opening',{wish})])),
  preview:()=>panel('window','<small>新歓SNS　／　投稿前の確認</small><h2>この内容で投稿する？</h2>'+
  (s.image==='none'?'':photo(s.image==='face'?'hina':'window','投稿のイメージ'))+
- '<p>'+({face:'ヒナの顔が写った写真',today:'今日の写真',old:'グループに届いた写真',none:'写真なし'}[s.image])+'</p>'+
+ '<p>'+({face:'ヒナの顔が写った写真',today:s.picture==='水鏡'?'今日の写真「水鏡」':s.picture==='窓'?'自分で撮った窓の写真':'ヒナが送ってくれた窓の写真',old:'グループに届いた写真',none:'写真なし'}[s.image])+'</p>'+
  '<blockquote>'+escapeHTML(s.line)+'</blockquote><p class="note">ゲーム内だけの投稿です．</p>'+
- btn('この内容で投稿する',()=>post(s.pending,s.own),'primary')+rows([['文章を直す',()=>go('caption')],['写真を選び直す',()=>go('publish')],...(!s.picture?[['廊下で調べ直す',()=>go('map')]]:[])])),
+ btn('この内容で投稿する',()=>post(s.pending,s.own),'primary')+rows([['文章を直す',()=>go('caption')],['写真を選び直す',()=>go('publish')],['廊下で調べ直す',()=>go('map')]])),
  opening:()=>talk('ren','新入生歓迎委員　／　レン','今日は君が新歓SNSの投稿係だよ．俺がAIに頼んだ紹介文と，ヒナの写真，学校のみんなに見せていいか決めてくれる？',[
   ['ミオに相談する',()=>go('brief')],
   ['ヒナからの写真を開く',()=>go('invite')]]),
@@ -178,7 +184,7 @@ const scenes={
  invite:()=>panel('window','<small>ヒナ　／　放課後のグループ</small>'+photo('window','夕日を映す旧校舎の窓')+'<p class="bubble">見て，この窓！ ほんとに金色になるんだって</p><p class="bubble">今日，17時に中庭で撮ろ．入学してから，まだ一枚も一緒に撮ってないし</p>'+rows([['行く！ 待ってて',()=>go('class',{promise:true})],['この写真，ヒナが撮ったの？　＋5分',()=>go('visit',{spot:'author',visited:['author'],first:true},5)]]),true),
  class:()=>talk('mio','ミオ',seen('author')?'じゃあ，載せるなら別の写真だね．あと，レンの下書きも気になってて……．':'ねえ，レンの下書き，読んだ？ うちの旧校舎，なくなっちゃうの？ 入学したばっかりなのに．',[['レンの下書きを見る',()=>go('draft')],['何の話？',()=>go('explain')]]),
  explain:()=>talk('mio','ミオ','新歓の写真係，今日うちのクラスでしょ．レンが文章を作って，最後に投稿するのは，ほら，君の係．',[['下書きを開く',()=>go('draft')]]),
- draft:()=>talk('ren','レン','「取り壊される旧校舎，今年で最後の春」……ちょっと良くない？ AIが一発で書いた．ヒナの写真つけて，これで出そうよ．',[['取り壊しって，誰から聞いた？',()=>go('ask')],['今の写真で投稿を考える',()=>go('publish')],['廊下で調べる',()=>go('map')],['AIに根拠を聞く',()=>go('ai',{inputs:['base','rumor']})]]),
+ draft:()=>talk('ren','レン','「取り壊される旧校舎，今年で最後の春」……ちょっと良くない？ AIが一発で書いた．ヒナの写真つけて，これで出そうよ．',[['取り壊しって，誰から聞いた？',()=>go('ask')],['撮影せずに投稿を考える',()=>go('publish')],['廊下で調べる',()=>go('map')],['AIに根拠を聞く',()=>go('ai',{inputs:['base','rumor']})]]),
  ask:()=>talk('ren','レン','夏に工事するって聞いたけど……あれ？ 俺，壊すって言ったっけ．元のチャット，ミオに転送したはず．',[['廊下で考える',()=>go('map')]]),
  map:paths,
  visit:()=>{if(s.spot==='notice')return board();const v=places[s.spot];return talk(v.bg,v.who,v.line,[[s.first?'教室へ':'廊下へ',()=>go(s.first?'class':'map',{first:false})]])},
@@ -192,16 +198,16 @@ const scenes={
  ['最初のグループに届いた写真',()=>go('caption',{image:'old'})],
  ['写真なしで文章だけ',()=>go('caption',{image:'none'})],
  ['今日はグループだけで楽しむ',()=>finish('private')],
- ...(!s.picture?[['まだ決めずに廊下へ',()=>go('map')]]:[]) ])),
+ ['まだ決めずに廊下へ',()=>go('map')] ])),
  caption:()=>panel('ren','<small>下書き　／　作中のみ</small><h2>添える言葉は？</h2>'+rows([
- ['取り壊される旧校舎，今年で最後の春．',()=>previewPost('rumor','取り壊される旧校舎，今年で最後の春．')],
- ...(s.caption?[[s.caption,()=>previewPost(s.caption.includes('最後の春')?'rumor':'own',s.caption)]]:[]),
- ...(seen('notice')?[['夏に窓枠が替わっても，ガラスは来年もここに．',()=>previewPost('proof','夏に窓枠が替わっても，ガラスは来年もここに．')]]:[]),
+ ['レンの案　｜　取り壊される旧校舎，今年で最後の春．',()=>previewPost('rumor','取り壊される旧校舎，今年で最後の春．')],
+ ...(s.caption?[['AIの案　｜　'+s.caption,()=>previewPost(s.caption.includes('最後の春')?'rumor':'own',s.caption)]]:[]),
+ ...(seen('notice')?[['掲示をもとに　｜　夏に窓枠が替わっても，ガラスはそのまま．',()=>previewPost('proof','夏に窓枠が替わっても，ガラスはそのまま．')]]:[]),
  ['四月の旧校舎．窓に夕日が灯る時間．',()=>previewPost('own','四月の旧校舎．窓に夕日が灯る時間．')],['写真を選び直す',()=>go('publish')]])+
  '<details><summary>自分で書く</summary><textarea maxlength="90" placeholder="この場面の架空の一言だけ" aria-label="投稿文">'+escapeHTML(s.own||'')+'</textarea><p class="note">自由文は自動判定しません．書いた内容を自分で確認して選んでください．</p>'+rows([['取り壊しや最後の春を断定した',()=>custom('rumor')],['見たことや確認したことだけを書いた',()=>custom('own')]])+'</details>'),
  response:()=>talk(s.image==='face'?'hina':s.image==='old'?'window':'mio',s.issue?'ヒナ':'ミオ',s.issue?(s.image==='face'?'その写真，二人だけって言ったよね．':'ちょっと待って．あれ先輩がグループだけにって貸してくれた写真だよ．')+(s.claim==='rumor'?' あと，取り壊しってほんと？':''):'卒業生から「取り壊しって本当ですか」って来てる．掲示には窓枠交換，校舎は継続使用って書いてあるよ．',[
  ['投稿を取り下げ，確認して訂正する',()=>finish('fix')],['今はそのままにする',()=>finish('leave')]]),
- end:()=>panel('window','<small>四月十二日　／　放課後の記録</small><h2>'+endings[s.ending]+'</h2>'+photo(s.picture==='ヒナ'?'hina':'window','今日の記憶')+'<p>'+escapeHTML(s.after)+'</p>'+(s.custom?'<blockquote>'+escapeHTML(s.custom)+'</blockquote>':'')+
+ end:()=>panel('window','<small>四月十二日　／　放課後の記録</small><h2>'+endings[s.ending]+'</h2>'+photo(s.image==='face'&&s.ending!==0?'hina':'window','今日の記憶')+'<p>'+escapeHTML(s.after)+'</p>'+(s.custom?'<blockquote>'+escapeHTML(s.custom)+'</blockquote>':'')+
  '<details><summary>レンと下書きを読み返す</summary><p>元の依頼は「工事前の旧校舎の写真に，ちょっと泣ける一言を」．学校の掲示には窓枠の交換と継続使用．「取り壊し」は入力にも掲示にもなかった．</p><p>最初の写真はグループ限定．文章の確認と，写真を載せていいかの確認は別々に必要だった．</p><p>次に試す一言　「この文を事実と想像に分けて，資料にないところを教えて」．返事は元の資料とも照らし合わせよう．</p></details>'+
  (goals[s.wish]?'<p class="note">春の楽しみ　／　'+goals[s.wish]+'</p>':'')+'<p class="note">読んだ結末　'+s.ends.length+' / 6</p>'+rows([['別の放課後を過ごす',()=>start(true)],['レンの次の相談に答える',()=>go('learn')],['春の記録を見る',album],['タイトルに戻る',()=>{home=true;render()}]]))
 };
@@ -220,11 +226,21 @@ function finish(action){
  const after=[
  'グループの名前が「一年の春」に変わった．ヒナから「一年ってつけたら，来年も撮らなきゃじゃん」．',
  '「最後って入れなくても，見に来てくれるんだな」．レンの画面に，写真部を見学したいという新入生の返信が届いた．',
- (s.issue?'写真を下げて，ヒナに謝った．':'')+(s.claim==='rumor'?'学校の掲示を確認し，窓枠交換だと訂正した．':'')+'レン「先に広めた俺も，訂正を回すよ」．',
+ (s.issue?'写真を下げて，ヒナに謝った．':'')+(s.claim==='rumor'?'学校の掲示を確認し，窓枠交換だと訂正した．':'')+(s.claim==='rumor'?'レン「先に広めた俺も，訂正を回すよ」．':'レン「俺もグループに，写真を広めないでって伝えるよ」．'),
  (s.issue?'ヒナから「私からも削除を頼むね」．':'')+(s.claim==='rumor'?'同窓会のグループにまで「取り壊し」の話が届いた．':'')+'スマホを伏せても，振動は止まらなかった．',
  '夕焼けの中を，桜が下から上に舞っている．写真部の先輩から「水たまり，見つけたな」と一言だけ届いた．',
- '「あのガラス，私の代からあるんです」．卒業生が昔の写真を送ってくれた．ミオが身を乗り出す．「この二枚で記事，書かない？」'
+ '「あのガラス，私の代からあるんです」．卒業生が昔の写真を送ってくれた．ミオが身を乗り出す．「'+(s.image==='none'?'今の窓と見比べて，記事にしない？':'この二枚で記事，書かない？')+'」'
  ][ending];
  go('end',{time:1170,ending,after,ends:[...new Set([...s.ends,ending])]});
 }
-s=read();render();
+s=read();
+render();
+if(!s&&!watched()){
+ const begin=()=>{
+  if(document.hidden)return;
+  document.removeEventListener('visibilitychange',begin);
+  if(home&&!s&&!watched()&&!read())openingMovie();
+ };
+ if(document.hidden)document.addEventListener('visibilitychange',begin);
+ else begin();
+}
