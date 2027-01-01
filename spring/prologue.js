@@ -6,19 +6,19 @@ const cuts=[
  [11,'mio',67,'ミオ','「ミオです．学校のこと，私たちもまだ知らないのにね」'],
  [16,'hina',73,'ヒナ','「私，写真撮るよ．みんなの最初の一枚，残したいな」'],
  [22,'study',50,'その夜','わからない問題も，友達に送る一言も，\n最近は，まずAIに聞いてみる．'],
- [29,'window',60,'翌日　グループに届いた下書き','「取り壊される旧校舎，今年で最後の春」'],
+ [29,'window',60,'春の一枚　／　グループに届いた下書き','「取り壊される旧校舎，今年で最後の春」'],
  [35,'mio',67,'ミオ','「待って．最後って，誰が言ってたの？」'],
  [40,'study',50,'レン','「えっ……俺，AIに何て頼んだっけ」'],
- [45,'friends',51,'四月十二日　放課後','17時，窓が金色に染まる．\nそれまでに，確かめたいことがある．'],
- [51,'title',65,'新入生歓迎のSNS　投稿係は，あなた．','どの写真に，どんな言葉を添えようか．'],
- [56,'arrival',50,'AI DAYS','春の一枚']
+ [45,'friends',51,'そして，文化祭まで30日','「今年の最優秀賞，うちのクラスで取ろうよ」'],
+ [51,'title',65,'放課後，90分．','誰と過ごそう．何をAIに任せよう．'],
+ [56,'arrival',50,'AI DAYS','文化祭までの30日']
 ];
 const movieFlag='ai-days:prologue:1';
 function watched(){try{return !!localStorage.getItem(movieFlag)}catch{return false}}
 function openingMovie(replay=false){
  const box=document.createElement('dialog');
  box.className='cinema';
- box.setAttribute('aria-label','春の一枚　オープニング');
+ box.setAttribute('aria-label','AI DAYS　オープニング');
  box.innerHTML='<div class="stills"></div><div class="petals" aria-hidden="true"></div><div class="sub" aria-live="polite"><b></b><p></p></div><div class="controls"><button class="pause">一時停止</button><button class="sound">音を出す</button><span>0:00</span><button class="skip">'+(replay?'タイトルへ':'スキップ')+'　›</button></div><progress max="60" value="0"></progress>';
  document.body.append(box);box.showModal();
  const q=k=>box.querySelector(k);
@@ -47,7 +47,7 @@ function openingMovie(replay=false){
   closed=true;clearInterval(timer);document.removeEventListener('visibilitychange',visibility);
   song.pause();song.onloadedmetadata=null;box.close();box.remove();
   try{localStorage.setItem(movieFlag,'1')}catch{}
-  if(!replay)start();
+  if(!replay)render();
  }
  function pause(){
   paused=!paused;last=performance.now();box.classList.toggle('paused',paused);

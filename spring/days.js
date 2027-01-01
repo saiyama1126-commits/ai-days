@@ -54,10 +54,11 @@ function paint(name,mode=''){
 }
 function title(){
  paint('title','cover');
- return '<section class="front"><small>四月　／　春の一枚</small><h1>AI DAYS</h1><p class="lead">友達と，AIと，放課後の一枚を選ぶ．<br>あなたの選択で結末が変わる学園ストーリー．</p>'+
- (s?btn(s.page==='end'?'初日の記録と翌朝へ':'つづきから',()=>{home=false;render()}):'')+
- btn('はじめから',()=>{if(!s||s.page==='end'||confirm('途中の記録を置き換えますか？ 結末の記録は残ります．')){start()}})+
- btn('オープニング　1分',()=>openingMovie(true))+btn('どんなゲーム？',guide)+(s?.ends.length?btn('春の記録',album):'')+
+ return '<section class="front"><small>学園生活　／　文化祭までの30日</small><h1>AI DAYS</h1><p class="lead">放課後の90分，誰と何をしよう．<br>クラスのみんなと，文化祭の最優秀賞を目指す．</p>'+
+ btn(festival.label(),festival.launch,"festivalStart")+
+ (s?btn(s.page==='end'?'春の記録と翌朝へ':'春の一枚の続き',()=>{home=false;render()}):'')+
+ btn('春の一枚を始める',()=>{if(!s||s.page==='end'||confirm('途中の記録を置き換えますか？ 結末の記録は残ります．')){start()}})+
+ btn('オープニング　1分',()=>openingMovie(true))+btn('遊び方と物語',()=>popup('<h2>二つの学校生活</h2><p>文化祭編は30日間の自由行動．5日ごとの準備と友達の誘いに時間を使います．同じ友達と3回過ごして共同制作を決め，6件中5件以上の準備を成功させると最優秀賞です．</p><p>春の一枚は，SNS投稿から授業の発表までを体験する3日間．二つの記録は別々に保存されます．</p>'))+(s?.ends.length?btn('春の記録',album):'')+
  '<a href="classroom.html">授業・旧版はこちら</a></section>';
 }
 function render(){

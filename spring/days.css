@@ -123,3 +123,19 @@ header{font-size:15px}
 .ten span{flex:1;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;max-width:224px}
 .ten i{aspect-ratio:1;border-radius:50%;border:1px solid #789293;background:#fff}
 .ten i.filled{background:#216361;border-color:#216361}
+.front .festivalStart{background:#1c4052;color:#fff;border:0;padding:12px 18px;border-radius:6px;margin-bottom:12px;box-shadow:0 5px 16px #13384d26}
+.front .festivalStart:hover{padding-left:18px;background:#2a576b}
+.fest h3{margin:12px 0 5px;font:600 17px/1.5 var(--serif)}
+.fest h3 span{font:14px sans-serif;color:#576c78}
+.track{display:flex;gap:4px;margin:12px 0 18px}
+.track span{flex:1;border-top:3px solid #d8dad6;text-align:center;font:13px/2 sans-serif;color:#516573}
+.track .current{border-color:#b3653e;color:#8e4624}
+.track .past{border-color:#47887e}
+.deadline{border:1px solid #c1d2cf;padding:12px 15px;background:#edf3f0;border-radius:10px}
+.deadline h3{margin:0 0 5px}
+.deadline .primary{margin:9px 0 0;width:100%;text-align:center}
+.invite{display:block;white-space:pre-line;background:#fff;border:1px solid #d2d9d9;border-radius:10px 10px 10px 2px;padding:10px 14px;margin:9px 0;width:100%;font-size:14px;line-height:1.6;color:#405769}
+.invite::first-line{font:600 16px/1.8 var(--serif);color:#174355}
+.invite:hover{background:#f5edda;border-color:#c4a68b}
+@media(max-width:560px){.front{padding-right:6vw}.front button{max-width:100%;letter-spacing:.06em}.front .lead{font-size:14px}.fest small{letter-spacing:.03em}.fest h2{margin-bottom:4px}}
+.invite.sunset{background:#fff2dd;border-color:#ebca9c}.invite.sunset::first-line{color:#924c29}
